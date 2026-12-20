@@ -119,7 +119,10 @@ function applyData(d) {
   if (d.settings) state.settings = Object.assign({ lastOrderPrice: 25, company: '', displayName: '', background: 'none', photo: '' }, d.settings);
   state.openDay = d.openDay || null;
 }
+let lastSaveAt = 0;
+
 function save() {
+  lastSaveAt = Date.now();
   saveCache();
   if (user && db) {
     clearTimeout(pushTimer);
@@ -211,6 +214,7 @@ async function onAuth(u) {
     unsub = ref.onSnapshot(function (s) {
       if (!s.exists || !dataReady) return;
       if (s.metadata && s.metadata.hasPendingWrites) return;
+      if (Date.now() - lastSaveAt < 3000) return;
       applyData(s.data());
       renderAll();
     }, function () {});
