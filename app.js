@@ -16,6 +16,7 @@ const OLD_KEYS = { ENTRIES: 'delivery_entries_v2', SETTINGS: 'delivery_settings_
 const THEME_KEY = 'delivery_theme_v3';
 
 let auth = null, db = null, user = null, unsub = null, pushTimer = null, googleReady = false, dataReady = false;
+let lastUid = null;
 
 let state = {
   entries: [],
@@ -155,12 +156,24 @@ function initCloud() {
   } catch (e) { console.warn(e); }
   renderGoogleButton();
 }
+function resetState() {
+  state = {
+    entries: [],
+    oil: { lastChangeDate: todayISO(), targetDays: 20, cost: 250 },
+    settings: { lastOrderPrice: 25, company: '', displayName: '', background: 'none', photo: '' },
+    openDay: null
+  };
+}
+
 async function onAuth(u) {
   user = u || null;
   if (unsub) { unsub(); unsub = null; }
   dataReady = false;
+  if (user && user.uid !== lastUid) resetState();
+  lastUid = user ? user.uid : null;
   if (!user) {
-    showGate(); renderGoogleButton();
+    resetState();
+    showGate(); buildGate(); showView('login'); renderGoogleButton();
     return;
   }
   loadCache();
