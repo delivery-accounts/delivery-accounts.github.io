@@ -293,13 +293,6 @@ function buildGate() {
         '<p class="text-sm font-extrabold text-slate-800 dark:text-white mb-3">إنشاء حساب جديد</p>' +
         '<label class="' + labelCls + '">اسم المستخدم</label>' +
         '<input id="suUser" type="text" autocomplete="username" dir="auto" placeholder="مثال: محمد" class="' + inputCls + ' mb-3">' +
-        '<div class="flex flex-col items-center mb-4">' +
-          '<button type="button" id="suPhotoBtn" class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden text-slate-400">' +
-            '<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h1.5l1-1.5h7l1 1.5H19a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.2" stroke-width="1.8"/></svg>' +
-          '</button>' +
-          '<button type="button" id="suPhotoLabel" class="mt-1.5 text-[11px] font-bold text-orange-600 dark:text-orange-400">أضف صورة (اختياري)</button>' +
-          '<input id="suPhotoFile" type="file" accept="image/*" class="hidden">' +
-        '</div>' +
         '<label class="' + labelCls + '">الإيميل</label>' +
         '<input id="suEmail" type="email" autocomplete="email" dir="ltr" class="' + inputCls + ' mb-3">' +
         '<label class="' + labelCls + '">كلمة المرور</label>' +
@@ -355,11 +348,6 @@ function bindAuthUI() {
   on('linkLoginFromSignup', function () { showView('login'); });
   on('linkLoginFromReset', function () { showView('login'); });
   on('linkLoginFromLink', function () { pendingGoogleCred = null; showView('login'); });
-  const pb = $('suPhotoBtn'), pl = $('suPhotoLabel'), pf = $('suPhotoFile');
-  const pickPhoto = function () { if (pf) pf.click(); };
-  if (pb) pb.addEventListener('click', pickPhoto);
-  if (pl) pl.addEventListener('click', pickPhoto);
-  if (pf) pf.addEventListener('change', onSignupPhoto);
   on('btnLogin', doLogin);
   on('btnSignup', doSignup);
   on('btnReset', doReset);
@@ -517,7 +505,6 @@ async function doSignup() {
     const cred = await auth.createUserWithEmailAndPassword(em, p1);
     try { await cred.user.updateProfile({ displayName: u }); } catch (e) {}
     if (!state.settings.displayName) { state.settings.displayName = u; }
-    if (signupPhoto) state.settings.photo = signupPhoto;
     save();
     try {
       await db.collection('usernames').doc(usernameKey(u)).set({ email: em.toLowerCase(), uid: cred.user.uid, createdAt: new Date().toISOString() });
