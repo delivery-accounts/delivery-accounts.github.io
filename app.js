@@ -293,6 +293,13 @@ function buildGate() {
         '<p class="text-sm font-extrabold text-slate-800 dark:text-white mb-3">إنشاء حساب جديد</p>' +
         '<label class="' + labelCls + '">اسم المستخدم</label>' +
         '<input id="suUser" type="text" autocomplete="username" dir="auto" placeholder="مثال: محمد" class="' + inputCls + ' mb-3">' +
+        '<div class="flex flex-col items-center mb-4">' +
+          '<button type="button" id="suPhotoBtn" class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden text-slate-400">' +
+            '<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h1.5l1-1.5h7l1 1.5H19a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.2" stroke-width="1.8"/></svg>' +
+          '</button>' +
+          '<button type="button" id="suPhotoLabel" class="mt-1.5 text-[11px] font-bold text-orange-600 dark:text-orange-400">أضف صورة (اختياري)</button>' +
+          '<input id="suPhotoFile" type="file" accept="image/*" class="hidden">' +
+        '</div>' +
         '<label class="' + labelCls + '">الإيميل</label>' +
         '<input id="suEmail" type="email" autocomplete="email" dir="ltr" class="' + inputCls + ' mb-3">' +
         '<label class="' + labelCls + '">كلمة المرور</label>' +
@@ -348,6 +355,11 @@ function bindAuthUI() {
   on('linkLoginFromSignup', function () { showView('login'); });
   on('linkLoginFromReset', function () { showView('login'); });
   on('linkLoginFromLink', function () { pendingGoogleCred = null; showView('login'); });
+  const pb = $('suPhotoBtn'), pl = $('suPhotoLabel'), pf = $('suPhotoFile');
+  const pickPhoto = function () { if (pf) pf.click(); };
+  if (pb) pb.addEventListener('click', pickPhoto);
+  if (pl) pl.addEventListener('click', pickPhoto);
+  if (pf) pf.addEventListener('change', onSignupPhoto);
   on('btnLogin', doLogin);
   on('btnSignup', doSignup);
   on('btnReset', doReset);
@@ -391,6 +403,33 @@ function noteFail() {
 }
 function lockLeft() { const f = fails(); return (f.until && f.until > Date.now()) ? Math.ceil((f.until - Date.now()) / 1000) : 0; }
 function clearFails() { try { localStorage.removeItem(FAIL_KEY); } catch (e) {} }
+
+let signupPhoto = '';
+
+function onSignupPhoto(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    const img = new Image();
+    img.onload = function () {
+      const side = Math.min(img.width, img.height);
+      const cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 256;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+      const data = cv.toDataURL('image/jpeg', 0.8);
+      if (data.length > 300000) { msg('الصورة كبيرة، جرّب صورة أصغر', 'err'); return; }
+      signupPhoto = data;
+      const btn = $('suPhotoBtn');
+      if (btn) btn.innerHTML = '<img src="' + data + '" class="w-16 h-16 object-cover" alt="">';
+      const lbl = $('suPhotoLabel');
+      if (lbl) lbl.textContent = 'تغيير الصورة';
+    };
+    img.src = String(reader.result);
+  };
+  reader.readAsDataURL(f);
+}
 
 function usernameKey(v) { return String(v || '').trim().toLowerCase(); }
 function validUsername(v) { return /^[\p{L}\p{N} ._]{3,20}$/u.test(String(v || '').trim()); }
@@ -440,7 +479,9 @@ async function doSignup() {
     if (taken) { busy('btnSignup', false); return msg('اسم المستخدم ده محجوز، جرب غيره', 'err'); }
     const cred = await auth.createUserWithEmailAndPassword(em, p1);
     try { await cred.user.updateProfile({ displayName: u }); } catch (e) {}
-    if (!state.settings.displayName) { state.settings.displayName = u; save(); }
+    if (!state.settings.displayName) { state.settings.displayName = u; }
+    if (signupPhoto) state.settings.photo = signupPhoto;
+    save();
     try {
       await db.collection('usernames').doc(usernameKey(u)).set({ email: em.toLowerCase(), uid: cred.user.uid, createdAt: new Date().toISOString() });
     } catch (e) { console.warn(e); }
@@ -616,6 +657,12 @@ function renderHome() {
   if (lastEl) lastEl.textContent = last ? (fmtDate(last.date) + ' • ' + fmt(last.income) + ' ج.م') : 'لسه مفيش أيام مسجلة';
   const nameEl = $('homeName');
   if (nameEl) nameEl.textContent = state.settings.displayName || (user && user.displayName) || 'صاحب الحساب';
+  const av = $('homeAvatar');
+  if (av) {
+    const nm = state.settings.displayName || (user && user.displayName) || '';
+    const ph = state.settings.photo || (user && user.photoURL) || '';
+    av.innerHTML = ph ? ('<img src="' + ph + '" class="w-12 h-12 object-cover" alt="">') : (nm ? nm.trim().charAt(0) : '؟');
+  }
   const compEl = $('homeCompany');
   if (compEl) compEl.textContent = state.settings.company ? state.settings.company : 'مفيش شركة محددة';
 }
