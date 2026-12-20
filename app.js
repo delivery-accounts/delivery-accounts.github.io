@@ -177,8 +177,12 @@ async function onAuth(u) {
       localStorage.setItem(OWNER_KEY, user.uid);
     } else {
       applyData(snap.data());
-      localStorage.setItem(OWNER_KEY, user.uid);
     }
+    const deviceOwner = localStorage.getItem(OWNER_KEY);
+    if (deviceOwner !== user.uid && migrateLocalData()) {
+      await ref.set({ entries: state.entries, oil: state.oil, settings: state.settings }, { merge: true });
+    }
+    localStorage.setItem(OWNER_KEY, user.uid);
     if (!state.settings.displayName && user.displayName) state.settings.displayName = user.displayName;
     if (!state.settings.photo && user.photoURL) state.settings.photo = user.photoURL;
     dataReady = true;
@@ -200,30 +204,46 @@ async function onAuth(u) {
 }
 function migrateLocalData() {
   try {
-    const owner = localStorage.getItem(OWNER_KEY);
-    if (owner && owner !== user.uid) return; // جهاز عليه بيانات حساب تاني
     const rawE = localStorage.getItem(OLD_KEYS.ENTRIES);
     const rawS = localStorage.getItem(OLD_KEYS.SETTINGS);
     const rawO = localStorage.getItem(OLD_KEYS.OIL);
     let moved = false;
     if (rawE) {
       const arr = JSON.parse(rawE);
-      if (Array.isArray(arr) && arr.length) { state.entries = arr; moved = true; }
+      if (Array.isArray(arr) && arr.length) {
+        const seen = {};
+        state.entries.forEach(function (e) { seen[(e.date || '') + '|' + (e.startAt || '') + '|' + (e.type || 'shift')] = 1; });
+        arr.forEach(function (e) {
+          if (!e) return;
+          const k = (e.date || '') + '|' + (e.startAt || '') + '|' + (e.type || 'shift');
+          if (seen[k]) return;
+          seen[k] = 1;
+          state.entries.push(e);
+          moved = true;
+        });
+      }
     }
     if (rawS) {
-      const s = JSON.parse(rawS);
-      if (s && s.lastOrderPrice) state.settings.lastOrderPrice = num(s.lastOrderPrice) || 25;
+      const st = JSON.parse(rawS);
+      if (st && st.lastOrderPrice && num(st.lastOrderPrice) > 0 && (!state.settings.lastOrderPrice || num(state.settings.lastOrderPrice) === 25)) {
+        state.settings.lastOrderPrice = num(st.lastOrderPrice) || 25;
+        moved = true;
+      }
+      if (st && st.company && !state.settings.company) state.settings.company = st.company;
     }
     if (rawO) {
       const o = JSON.parse(rawO);
-      if (o) {
+      if (o && o.lastChangeDate && !state.oil.migratedFromOld) {
         state.oil.targetDays = Math.max(1, num(o.targetDays) || 20);
         state.oil.cost = Math.max(0, num(o.cost) || 250);
-        if (o.lastChangeDate) state.oil.lastChangeDate = o.lastChangeDate;
+        state.oil.lastChangeDate = o.lastChangeDate;
+        state.oil.migratedFromOld = true;
+        moved = true;
       }
     }
-    if (moved) setTimeout(() => toast('تم نقل بياناتك القديمة لحسابك ✅'), 900);
-  } catch (e) { console.warn(e); }
+    if (moved) setTimeout(function () { toast('تم نقل بياناتك القديمة لحسابك ✅'); }, 900);
+    return moved;
+  } catch (e) { console.warn(e); return false; }
 }
 
 /* ---------- زرار جوجل ---------- */
