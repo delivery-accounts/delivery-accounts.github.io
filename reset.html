@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كلمة سر جديدة | حسابات طلبات (الدليفري)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <style>body { font-family: 'Cairo', system-ui, sans-serif; }</style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center px-5">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-slate-200/80 text-center">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/25">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <h1 class="text-lg font-extrabold mb-1">كلمة سر جديدة</h1>
+        <p id="sub" class="text-xs text-slate-500 mb-4">بنحضّر الصفحة…</p>
+        <div id="alertBox" class="hidden text-[11px] font-bold mb-3 px-3 py-2 rounded-xl text-right"></div>
+
+        <div id="formBox" class="hidden text-right">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">كلمة السر الجديدة</label>
+            <input id="pw1" type="password" dir="ltr" autocomplete="new-password" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-left mb-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">تأكيد كلمة السر</label>
+            <input id="pw2" type="password" dir="ltr" autocomplete="new-password" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-left mb-3">
+            <button id="btnSave" type="button" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold disabled:opacity-60">حفظ كلمة السر</button>
+        </div>
+
+        <a id="goApp" href="index.html" class="hidden mt-4 inline-block w-full py-3 rounded-xl bg-slate-800 text-white text-sm font-extrabold">روح لصفحة الدخول</a>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script>
+    var FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBfEWk9qQS1mYmB58FIE3LcpYd215I1q24",
+        authDomain: "delivery-shifts-tracker.firebaseapp.com",
+        projectId: "delivery-shifts-tracker",
+        storageBucket: "delivery-shifts-tracker.firebasestorage.app",
+        messagingSenderId: "1062244072937",
+        appId: "1:1062244072937:web:70ac5d0e4d950259a2df78"
+    };
+    function $(id) { return document.getElementById(id); }
+    function alertMsg(t, kind) {
+        var el = $('alertBox');
+        el.textContent = t;
+        el.className = 'text-[11px] font-bold mb-3 px-3 py-2 rounded-xl text-right ' + (kind === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700');
+        el.classList.remove('hidden');
+    }
+    var params = new URLSearchParams(location.search);
+    var mode = params.get('mode');
+    var code = params.get('oobCode');
+    var auth = null;
+
+    try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        auth = firebase.auth();
+    } catch (e) { alertMsg('تعذر تحميل الموقع، جرّب تحديث الصفحة', 'err'); }
+
+    if (!code || (mode && mode !== 'resetPassword')) {
+        $('sub').textContent = 'اللينك مش صح أو انتهت صلاحيته.';
+        alertMsg('اللينك ده مش صالح. اطلب لينك جديد من صفحة الدخول.', 'err');
+        $('goApp').classList.remove('hidden');
+    } else if (auth) {
+        auth.verifyPasswordResetCode(code).then(function (email) {
+            $('sub').textContent = 'الحساب: ' + email;
+            $('formBox').classList.remove('hidden');
+            $('pw1').focus();
+        }).catch(function (e) {
+            $('sub').textContent = 'اللينك مش صح أو انتهت صلاحيته.';
+            alertMsg('اللينك انتهت صلاحيته. اطلب لينك جديد من صفحة الدخول.', 'err');
+            $('goApp').classList.remove('hidden');
+        });
+    }
+
+    $('btnSave').addEventListener('click', function () {
+        var p1 = $('pw1').value, p2 = $('pw2').value;
+        if (!p1 || p1.length < 8) return alertMsg('كلمة السر ٨ حروف على الأقل', 'err');
+        if (p1 !== p2) return alertMsg('كلمتين السر مش زي بعض', 'err');
+        var b = $('btnSave'); b.disabled = true; b.textContent = 'بنحفظ…';
+        auth.confirmPasswordReset(code, p1).then(function () {
+            $('formBox').classList.add('hidden');
+            $('sub').textContent = 'تم تغيير كلمة السر ✅';
+            alertMsg('كلمة السر اتغيرت. دوس تحت وادخل بكلمة السر الجديدة.', 'ok');
+            $('goApp').classList.remove('hidden');
+        }).catch(function (e) {
+            b.disabled = false; b.textContent = 'حفظ كلمة السر';
+            alertMsg('اللينك انتهت صلاحيته أو حصلت مشكلة — اطلب لينك جديد.', 'err');
+            $('goApp').classList.remove('hidden');
+        });
+    });
+    </script>
+</body>
+</html>
