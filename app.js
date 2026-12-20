@@ -405,6 +405,43 @@ function lockLeft() { const f = fails(); return (f.until && f.until > Date.now()
 function clearFails() { try { localStorage.removeItem(FAIL_KEY); } catch (e) {} }
 
 let signupPhoto = '';
+let avatarInput = null;
+
+function pickAvatar() {
+  if (!avatarInput) {
+    avatarInput = document.createElement('input');
+    avatarInput.type = 'file';
+    avatarInput.accept = 'image/*';
+    avatarInput.style.display = 'none';
+    avatarInput.addEventListener('change', onAvatarFile);
+    document.body.appendChild(avatarInput);
+  }
+  avatarInput.value = '';
+  avatarInput.click();
+}
+
+function onAvatarFile(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    const img = new Image();
+    img.onload = function () {
+      const side = Math.min(img.width, img.height);
+      const cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 256;
+      cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+      const data = cv.toDataURL('image/jpeg', 0.8);
+      if (data.length > 300000) { toast('الصورة كبيرة، جرّب صورة أصغر'); return; }
+      state.settings.photo = data;
+      save(); renderAll();
+      toast('تم تغيير الصورة ✅');
+    };
+    img.src = String(reader.result);
+  };
+  reader.readAsDataURL(f);
+}
+
 
 function onSignupPhoto(ev) {
   const f = ev.target.files && ev.target.files[0];
@@ -794,8 +831,11 @@ function renderSettings() {
   box.innerHTML =
     '<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">' +
     '<div class="flex items-center gap-3 mb-4">' +
-    '<div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-xl font-black text-slate-500">' +
-    (photo ? '<img src="' + photo + '" class="w-14 h-14 object-cover" alt="">' : (name ? name.charAt(0) : '؟')) + '</div>' +
+    '<button type="button" onclick="pickAvatar()" aria-label="تغيير الصورة" class="relative w-14 h-14 shrink-0">' +
+    '<span class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-xl font-black text-slate-500">' +
+    (photo ? '<img src="' + photo + '" class="w-14 h-14 object-cover" alt="">' : (name ? name.charAt(0) : '؟')) + '</span>' +
+    '<span class="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 shadow-sm"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h1.5l1-1.5h7l1 1.5H19a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3" stroke-width="2"/></svg></span>' +
+    '</button>' +
     '<div class="min-w-0"><p class="text-sm font-extrabold text-slate-800 dark:text-white truncate">' + (name || 'بدون اسم') + '</p>' +
     '<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' + ((user && user.email) || '') + '</p></div></div>' +
     '<label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">اسمك في البرنامج</label>' +
