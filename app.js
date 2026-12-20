@@ -292,7 +292,7 @@ function buildGate() {
       '<div id="viewSignup" class="hidden text-right">' +
         '<p class="text-sm font-extrabold text-slate-800 dark:text-white mb-3">إنشاء حساب جديد</p>' +
         '<label class="' + labelCls + '">اسم المستخدم</label>' +
-        '<input id="suUser" type="text" autocomplete="username" dir="ltr" placeholder="اكتب اسم مستخدم" class="' + inputCls + ' mb-3">' +
+        '<input id="suUser" type="text" autocomplete="username" dir="auto" placeholder="مثال: محمد" class="' + inputCls + ' mb-3">' +
         '<label class="' + labelCls + '">الإيميل</label>' +
         '<input id="suEmail" type="email" autocomplete="email" dir="ltr" class="' + inputCls + ' mb-3">' +
         '<label class="' + labelCls + '">كلمة المرور</label>' +
@@ -392,13 +392,16 @@ function noteFail() {
 function lockLeft() { const f = fails(); return (f.until && f.until > Date.now()) ? Math.ceil((f.until - Date.now()) / 1000) : 0; }
 function clearFails() { try { localStorage.removeItem(FAIL_KEY); } catch (e) {} }
 
+function usernameKey(v) { return String(v || '').trim().toLowerCase(); }
+function validUsername(v) { return /^[\p{L}\p{N} ._]{3,20}$/u.test(String(v || '').trim()); }
+
 async function resolveLoginId(v) {
   const val = String(v || '').trim();
   if (!val) return null;
   if (val.indexOf('@') > 0) return val;
   if (!db) return null;
   try {
-    const snap = await db.collection('usernames').doc(val.toLowerCase()).get();
+    const snap = await db.collection('usernames').doc(usernameKey(val)).get();
     if (snap.exists && snap.data() && snap.data().email) return snap.data().email;
   } catch (e) { console.warn(e); }
   return null;
@@ -426,19 +429,19 @@ async function doSignup() {
   const em = String(($('suEmail') || {}).value || '').trim();
   const p1 = ($('suPw') || {}).value || '';
   const p2 = ($('suPw2') || {}).value || '';
-  if (!/^[a-zA-Z0-9._]{3,20}$/.test(u)) return msg('اسم المستخدم ٣ ل ٢٠ حرف إنجليزي أو رقم (نقط وشرطة سفلية مسموحين)', 'err');
+  if (!validUsername(u)) return msg('اسم المستخدم من ٣ لـ ٢٠ حرف — عربي أو إنجليزي أو أرقام، والمسافة والنقطة والشرطة السفلية مسموحين', 'err');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return msg('اكتب إيميل صح', 'err');
   if (!p1 || p1.length < 8) return msg('كلمة السر ٨ حروف على الأقل', 'err');
   if (p1 !== p2) return msg('كلمتين السر مش زي بعض', 'err');
   busy('btnSignup', true);
   try {
     let taken = false;
-    try { const snap = await db.collection('usernames').doc(u.toLowerCase()).get(); taken = snap.exists; } catch (e) {}
+    try { const snap = await db.collection('usernames').doc(usernameKey(u)).get(); taken = snap.exists; } catch (e) {}
     if (taken) { busy('btnSignup', false); return msg('اسم المستخدم ده محجوز، جرب غيره', 'err'); }
     const cred = await auth.createUserWithEmailAndPassword(em, p1);
     try { await cred.user.updateProfile({ displayName: u }); } catch (e) {}
     try {
-      await db.collection('usernames').doc(u.toLowerCase()).set({ email: em.toLowerCase(), uid: cred.user.uid, createdAt: new Date().toISOString() });
+      await db.collection('usernames').doc(usernameKey(u)).set({ email: em.toLowerCase(), uid: cred.user.uid, createdAt: new Date().toISOString() });
     } catch (e) { console.warn(e); }
     clearFails();
   } catch (e) { console.warn(e); msg(authErr(e), 'err'); }
