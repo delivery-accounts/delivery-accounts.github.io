@@ -46,8 +46,8 @@
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </div>
                     <div>
-                        <h1 class="text-base font-extrabold leading-tight">الرئيسية</h1>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">التقرير الكامل</p>
+                        <h1 id="pageTitle" class="text-base font-extrabold leading-tight">الرئيسية</h1>
+                        <p id="pageSub" class="text-[11px] text-slate-500 dark:text-slate-400">التقرير الكامل</p>
                     </div>
                 </div>
                 <button id="themeToggle" type="button" aria-label="تغيير المظهر" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -57,7 +57,8 @@
             </div>
         </header>
 
-        <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+                <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+        <section data-view="home">
         <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 flex items-center gap-3">
             <button type="button" onclick="pickAvatar()" aria-label="تغيير الصورة" class="relative w-12 h-12 shrink-0">
                 <span id="homeAvatar" class="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-300 flex items-center justify-center overflow-hidden font-extrabold text-lg">؟</span>
@@ -125,17 +126,35 @@
         <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
             <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-slate-600 dark:text-slate-300">عدد الأيام المسجلة</span><span id="homeShiftsCount" class="text-base font-black text-orange-600 dark:text-orange-400">0</span></div>
             <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-600 dark:text-slate-300">آخر يوم</span><span id="homeLastDay" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">—</span></div>
-            <a href="shifts.html" class="mt-3 block text-center py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold">افتح صفحة الشفتات</a>
+            <a href="#shifts" class="mt-3 block text-center py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold">افتح صفحة الشفتات</a>
+        </section></section>
+        <section data-view="shifts" class="hidden">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+            <h2 class="text-base font-extrabold text-slate-800 dark:text-white mb-1 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>الشفتات</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">اليوم بيفضل مفتوح لحد ما تدوس «إنهاء اليوم» — مش بيتقفل لوحده مع نص الليل.</p>
+            <div id="shiftBox"></div>
         </section>
+        <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 px-4">مثال: لو بدأت ٩ بالليل وخلصت ٥ الصبح، هيتسجل يوم واحد في السجل — مش يومين.</p></section>
+        <section data-view="history" class="hidden">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+            <h2 class="text-base font-extrabold text-slate-800 dark:text-white mb-3 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>السجل</h2>
+            <div id="historyList" class="space-y-3"></div>
+        </section></section>
+        <section data-view="oil" class="hidden">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+            <div id="oilBox"></div>
+        </section></section>
+        <section data-view="settings" class="hidden">
+        <div id="settingsBox" class="space-y-4"></div></section>
         </main>
 
         <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
             <div class="max-w-lg mx-auto px-2 py-1.5 flex items-center justify-around">
-                <a data-nav="home" href="index.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">📊</span>الرئيسية</a>
-                <a data-nav="shifts" href="shifts.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">⏱️</span>الشفتات</a>
-                <a data-nav="history" href="history.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">📋</span>السجل</a>
-                <a data-nav="oil" href="oil.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">🛢️</span>الزيت</a>
-                <a data-nav="settings" href="settings.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">⚙️</span>الإعدادات</a>
+                <a data-nav="home" href="#home" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">📊</span>الرئيسية</a>
+                <a data-nav="shifts" href="#shifts" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">⏱️</span>الشفتات</a>
+                <a data-nav="history" href="#history" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">📋</span>السجل</a>
+                <a data-nav="oil" href="#oil" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">🛢️</span>الزيت</a>
+                <a data-nav="settings" href="#settings" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">⚙️</span>الإعدادات</a>
             </div>
         </nav>
     </div>
@@ -146,6 +165,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script src="app.js?v=11"></script>
+    <script src="app.js?v=12"></script>
 </body>
 </html>
