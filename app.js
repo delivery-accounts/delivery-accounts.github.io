@@ -145,6 +145,7 @@ async function pushCloud() {
 
 /* ---------- الحساب ---------- */
 function initCloud() {
+  buildGate();
   if (!window.firebase) { showGate(); showLoading('تعذر تحميل الموقع، جرّب تحديث الصفحة'); return; }
   try {
     firebase.initializeApp(FIREBASE_CONFIG);
@@ -246,6 +247,218 @@ function migrateLocalData() {
   } catch (e) { console.warn(e); return false; }
 }
 
+/* ---------- واجهة الدخول ---------- */
+const LOGO_SVG = '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>';
+const FAIL_KEY = 'delivery_login_fails';
+let pendingGoogleCred = null, pendingEmail = '';
+
+function buildGate() {
+  const g = $('gate');
+  if (!g || g.dataset.built === '1') return;
+  g.dataset.built = '1';
+  const inputCls = 'w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-left';
+  const labelCls = 'block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5';
+  const btnCls = 'w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold disabled:opacity-60';
+  g.innerHTML =
+    '<div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-200/80 dark:border-slate-800 text-center max-h-[94vh] overflow-y-auto">' +
+      '<div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/25">' + LOGO_SVG + '</div>' +
+      '<h1 class="text-lg font-extrabold mb-1">حسابات طلبات (الدليفري)</h1>' +
+      '<p class="text-xs text-slate-500 dark:text-slate-400 mb-4">متابعة الشفتات والبنزين والتحويش والزيت</p>' +
+      '<div id="authMsg" class="hidden text-[11px] font-bold mb-3 px-3 py-2 rounded-xl text-right"></div>' +
+      '<div id="viewLogin" class="text-right">' +
+        '<label class="' + labelCls + '">اسم المستخدم أو الإيميل</label>' +
+        '<input id="loginId" type="text" autocomplete="username" dir="ltr" class="' + inputCls + ' mb-3">' +
+        '<label class="' + labelCls + '">كلمة المرور</label>' +
+        '<input id="loginPw" type="password" autocomplete="current-password" dir="ltr" class="' + inputCls + ' mb-2">' +
+        '<div class="text-left mb-3"><button type="button" id="linkForgot" class="text-[11px] font-bold text-orange-600 dark:text-orange-400">هل نسيت كلمة السر؟</button></div>' +
+        '<button type="button" id="btnLogin" class="' + btnCls + '">دخول</button>' +
+        '<div class="flex items-center gap-3 my-4"><span class="flex-1 h-px bg-slate-200 dark:bg-slate-700"></span><span class="text-[11px] text-slate-400 font-bold">أو</span><span class="flex-1 h-px bg-slate-200 dark:bg-slate-700"></span></div>' +
+        '<div class="flex flex-col items-center gap-2"><div id="gsiWrap" class="flex justify-center"></div><span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">الدخول بجوجل</span></div>' +
+        '<button type="button" id="linkSignup" class="mt-4 w-full text-[11px] font-bold text-slate-600 dark:text-slate-300">معندكش حساب؟ <span class="text-orange-600 dark:text-orange-400">إنشاء حساب</span></button>' +
+      '</div>' +
+      '<div id="viewSignup" class="hidden text-right">' +
+        '<p class="text-sm font-extrabold text-slate-800 dark:text-white mb-3">إنشاء حساب جديد</p>' +
+        '<label class="' + labelCls + '">اسم المستخدم</label>' +
+        '<input id="suUser" type="text" autocomplete="username" dir="ltr" placeholder="مثال: ismail" class="' + inputCls + ' mb-3">' +
+        '<label class="' + labelCls + '">الإيميل</label>' +
+        '<input id="suEmail" type="email" autocomplete="email" dir="ltr" class="' + inputCls + ' mb-3">' +
+        '<label class="' + labelCls + '">كلمة المرور</label>' +
+        '<input id="suPw" type="password" autocomplete="new-password" dir="ltr" class="' + inputCls + ' mb-3">' +
+        '<label class="' + labelCls + '">تأكيد كلمة المرور</label>' +
+        '<input id="suPw2" type="password" autocomplete="new-password" dir="ltr" class="' + inputCls + ' mb-3">' +
+        '<button type="button" id="btnSignup" class="' + btnCls + '">إنشاء الحساب</button>' +
+        '<button type="button" id="linkLoginFromSignup" class="mt-3 w-full text-[11px] font-bold text-slate-600 dark:text-slate-300">عندي حساب بالفعل — <span class="text-orange-600 dark:text-orange-400">دخول</span></button>' +
+      '</div>' +
+      '<div id="viewReset" class="hidden text-right">' +
+        '<p class="text-sm font-extrabold text-slate-800 dark:text-white mb-1">نسيت كلمة السر</p>' +
+        '<p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">اكتب إيميلك أو اسم المستخدم، ونبعتلك لينك على الإيميل تحدد منه كلمة سر جديدة.</p>' +
+        '<label class="' + labelCls + '">الإيميل أو اسم المستخدم</label>' +
+        '<input id="rsId" type="text" dir="ltr" class="' + inputCls + ' mb-3">' +
+        '<button type="button" id="btnReset" class="' + btnCls + '">ابعتلي اللينك</button>' +
+        '<button type="button" id="linkLoginFromReset" class="mt-3 w-full text-[11px] font-bold text-slate-600 dark:text-slate-300">رجوع لصفحة الدخول</button>' +
+      '</div>' +
+      '<div id="viewLink" class="hidden text-right">' +
+        '<p class="text-sm font-extrabold text-slate-800 dark:text-white mb-1">ربط جوجل بحسابك</p>' +
+        '<p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">الإيميل ده عليه حساب بكلمة سر. اكتب كلمة السر مرة واحدة عشان نربط جوجل بنفس الحساب وبياناتك تفضل زي ما هي.</p>' +
+        '<label class="' + labelCls + '">كلمة المرور</label>' +
+        '<input id="lkPw" type="password" autocomplete="current-password" dir="ltr" class="' + inputCls + ' mb-3">' +
+        '<button type="button" id="btnLink" class="' + btnCls + '">اربط جوجل بحسابي</button>' +
+        '<button type="button" id="linkLoginFromLink" class="mt-3 w-full text-[11px] font-bold text-slate-600 dark:text-slate-300">رجوع</button>' +
+      '</div>' +
+      '<p class="text-[10px] leading-5 text-slate-400 dark:text-slate-500 mt-4">بياناتك محفوظة على حسابك وخاصة بيك لوحدك، ومحدش تاني يقدر يشوفها.</p>' +
+    '</div>';
+  bindAuthUI();
+}
+
+function msg(text, kind) {
+  const el = $('authMsg');
+  if (!el) return;
+  if (!text) { el.classList.add('hidden'); return; }
+  el.textContent = text;
+  el.className = 'text-[11px] font-bold mb-3 px-3 py-2 rounded-xl text-right ' +
+    (kind === 'ok' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300');
+}
+function showView(name) {
+  ['Login', 'Signup', 'Reset', 'Link'].forEach(function (v) {
+    const el = $('view' + v);
+    if (el) el.classList.toggle('hidden', v.toLowerCase() !== name);
+  });
+  msg('');
+  if (name === 'login') renderGoogleButton();
+}
+function busy(id, on) { const b = $(id); if (b) { b.disabled = !!on; b.textContent = on ? 'لحظة…' : b.dataset.label; } }
+
+function bindAuthUI() {
+  const on = function (id, fn) { const el = $(id); if (el) el.addEventListener('click', fn); };
+  on('linkForgot', function () { showView('reset'); });
+  on('linkSignup', function () { showView('signup'); });
+  on('linkLoginFromSignup', function () { showView('login'); });
+  on('linkLoginFromReset', function () { showView('login'); });
+  on('linkLoginFromLink', function () { pendingGoogleCred = null; showView('login'); });
+  on('btnLogin', doLogin);
+  on('btnSignup', doSignup);
+  on('btnReset', doReset);
+  on('btnLink', doLink);
+  ['loginPw', 'suPw2', 'lkPw'].forEach(function (id) {
+    const el = $(id);
+    if (el) el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (id === 'loginPw') doLogin(); else if (id === 'suPw2') doSignup(); else doLink(); } });
+  });
+  ['btnLogin', 'btnSignup', 'btnReset', 'btnLink'].forEach(function (id) {
+    const b = $(id); if (b) b.dataset.label = b.textContent;
+  });
+}
+
+function authErr(e) {
+  const c = (e && e.code) || '';
+  const map = {
+    'auth/invalid-email': 'الإيميل مش مكتوب صح',
+    'auth/missing-email': 'اكتب الإيميل',
+    'auth/user-not-found': 'مفيش حساب بالإيميل ده',
+    'auth/wrong-password': 'كلمة السر غلط',
+    'auth/invalid-credential': 'الإيميل أو كلمة السر غلط',
+    'auth/invalid-login-credentials': 'الإيميل أو كلمة السر غلط',
+    'auth/email-already-in-use': 'الإيميل ده متسجل قبل كده',
+    'auth/weak-password': 'كلمة السر ضعيفة — ٨ حروف على الأقل',
+    'auth/too-many-requests': 'محاولات كتير — استنى شوية وجرب تاني',
+    'auth/network-request-failed': 'النت واقع — جرب تاني',
+    'auth/user-disabled': 'الحساب ده متوقف',
+    'auth/missing-password': 'اكتب كلمة السر',
+    'auth/operation-not-allowed': 'الدخول بالإيميل مش مفعّل دلوقتي',
+    'auth/account-exists-with-different-credential': 'الإيميل ده متسجل بطريقة تانية'
+  };
+  return map[c] || 'حصلت مشكلة — جرب تاني';
+}
+
+function fails() { try { return JSON.parse(localStorage.getItem(FAIL_KEY) || '{}'); } catch (e) { return {}; } }
+function noteFail() {
+  const f = fails(); const now = Date.now();
+  f.n = (f.n || 0) + 1;
+  if (f.n >= 5) { f.until = now + 60000; f.n = 0; }
+  try { localStorage.setItem(FAIL_KEY, JSON.stringify(f)); } catch (e) {}
+}
+function lockLeft() { const f = fails(); return (f.until && f.until > Date.now()) ? Math.ceil((f.until - Date.now()) / 1000) : 0; }
+function clearFails() { try { localStorage.removeItem(FAIL_KEY); } catch (e) {} }
+
+async function resolveLoginId(v) {
+  const val = String(v || '').trim();
+  if (!val) return null;
+  if (val.indexOf('@') > 0) return val;
+  if (!db) return null;
+  try {
+    const snap = await db.collection('usernames').doc(val.toLowerCase()).get();
+    if (snap.exists && snap.data() && snap.data().email) return snap.data().email;
+  } catch (e) { console.warn(e); }
+  return null;
+}
+
+async function doLogin() {
+  const idv = ($('loginId') || {}).value || '';
+  const pw = ($('loginPw') || {}).value || '';
+  if (!String(idv).trim()) return msg('اكتب اسم المستخدم أو الإيميل', 'err');
+  if (!pw) return msg('اكتب كلمة السر', 'err');
+  const left = lockLeft();
+  if (left) return msg('محاولات كتير غلط — استنى ' + left + ' ثانية وجرب تاني', 'err');
+  busy('btnLogin', true);
+  try {
+    const email = await resolveLoginId(idv);
+    if (!email) { noteFail(); busy('btnLogin', false); return msg('مفيش حساب بالاسم ده', 'err'); }
+    await auth.signInWithEmailAndPassword(email, pw);
+    clearFails();
+  } catch (e) { console.warn(e); noteFail(); msg(authErr(e), 'err'); }
+  busy('btnLogin', false);
+}
+
+async function doSignup() {
+  const u = String(($('suUser') || {}).value || '').trim();
+  const em = String(($('suEmail') || {}).value || '').trim();
+  const p1 = ($('suPw') || {}).value || '';
+  const p2 = ($('suPw2') || {}).value || '';
+  if (!/^[a-zA-Z0-9._]{3,20}$/.test(u)) return msg('اسم المستخدم ٣ ل ٢٠ حرف إنجليزي أو رقم (نقط وشرطة سفلية مسموحين)', 'err');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return msg('اكتب إيميل صح', 'err');
+  if (!p1 || p1.length < 8) return msg('كلمة السر ٨ حروف على الأقل', 'err');
+  if (p1 !== p2) return msg('كلمتين السر مش زي بعض', 'err');
+  busy('btnSignup', true);
+  try {
+    let taken = false;
+    try { const snap = await db.collection('usernames').doc(u.toLowerCase()).get(); taken = snap.exists; } catch (e) {}
+    if (taken) { busy('btnSignup', false); return msg('اسم المستخدم ده محجوز، جرب غيره', 'err'); }
+    const cred = await auth.createUserWithEmailAndPassword(em, p1);
+    try { await cred.user.updateProfile({ displayName: u }); } catch (e) {}
+    try {
+      await db.collection('usernames').doc(u.toLowerCase()).set({ email: em.toLowerCase(), uid: cred.user.uid, createdAt: new Date().toISOString() });
+    } catch (e) { console.warn(e); }
+    clearFails();
+  } catch (e) { console.warn(e); msg(authErr(e), 'err'); }
+  busy('btnSignup', false);
+}
+
+async function doReset() {
+  const v = String(($('rsId') || {}).value || '').trim();
+  if (!v) return msg('اكتب الإيميل أو اسم المستخدم', 'err');
+  busy('btnReset', true);
+  try {
+    const email = await resolveLoginId(v);
+    if (!email) { busy('btnReset', false); return msg('مفيش حساب بالبيانات دي', 'err'); }
+    await auth.sendPasswordResetEmail(email, { url: location.origin + '/reset.html' });
+    msg('بعتنالك لينك على إيميلك. افتحه من الموبايل أو الكمبيوتر وحدد كلمة سر جديدة.', 'ok');
+  } catch (e) { console.warn(e); msg(authErr(e), 'err'); }
+  busy('btnReset', false);
+}
+
+async function doLink() {
+  const pw = ($('lkPw') || {}).value || '';
+  if (!pw) return msg('اكتب كلمة السر', 'err');
+  if (!pendingGoogleCred || !pendingEmail) return msg('جرّب تدخل بجوجل تاني', 'err');
+  busy('btnLink', true);
+  try {
+    const res = await auth.signInWithEmailAndPassword(pendingEmail, pw);
+    await res.user.linkWithCredential(pendingGoogleCred);
+    pendingGoogleCred = null;
+    msg('تم ربط جوجل بحسابك ✅', 'ok');
+  } catch (e) { console.warn(e); msg(authErr(e), 'err'); }
+  busy('btnLink', false);
+}
+
 /* ---------- زرار جوجل ---------- */
 function renderGoogleButton() {
   const wrap = $('gsiWrap');
@@ -256,17 +469,27 @@ function renderGoogleButton() {
     googleReady = true;
   }
   wrap.innerHTML = '';
-  google.accounts.id.renderButton(wrap, { type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', logo_alignment: 'center', locale: 'ar', width: 260 });
+  google.accounts.id.renderButton(wrap, { type: 'icon', theme: 'outline', size: 'large', shape: 'circle', locale: 'ar' });
 }
 function onCredential(resp) {
-  if (!resp || !resp.credential || !auth) { toast('تعذر تسجيل الدخول بجوجل'); return; }
+  if (!resp || !resp.credential || !auth) { msg('تعذر تسجيل الدخول بجوجل', 'err'); return; }
   const cred = firebase.auth.GoogleAuthProvider.credential(resp.credential);
-  auth.signInWithCredential(cred).catch(function (e) { console.warn(e); toast('تعذر تسجيل الدخول بجوجل'); });
+  auth.signInWithCredential(cred).catch(function (e) {
+    console.warn(e);
+    if (e && e.code === 'auth/account-exists-with-different-credential') {
+      pendingGoogleCred = cred;
+      pendingEmail = (e.email || (e.customData && e.customData.email) || '').toLowerCase();
+      showView('link');
+      msg('الإيميل ' + pendingEmail + ' عليه حساب بكلمة سر. اكتب كلمة السر مرة واحدة عشان نربط جوجل بنفس الحساب.', 'ok');
+    } else {
+      msg(authErr(e), 'err');
+    }
+  });
 }
 function signOutNow() {
   if (!auth) return;
   if (window.google && google.accounts && google.accounts.id) { try { google.accounts.id.disableAutoSelect(); } catch (e) {} }
-  auth.signOut().then(function () { toast('تم تسجيل الخروج'); showGate(); renderGoogleButton(); });
+  auth.signOut().then(function () { toast('تم تسجيل الخروج'); showGate(); buildGate(); showView('login'); renderGoogleButton(); });
 }
 
 /* ---------- حسابات ---------- */
