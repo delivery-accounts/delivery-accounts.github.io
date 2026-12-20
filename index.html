@@ -3,124 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>حسابات الدليفري | متابعة الشغل اليومي</title>
-    <!-- خط Cairo العربي من Google Fonts -->
+    <title>حسابات طلبات (الدليفري) | الرئيسية</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        cairo: ['Cairo', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#fff7ed',
-                            100: '#ffedd5',
-                            500: '#f97316',
-                            600: '#ea580c',
-                            700: '#c2410c',
-                        }
-                    }
-                }
-            }
-        }
+            theme: { extend: { fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                colors: { brand: { 50: '#fff7ed', 100: '#ffedd5', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' } } } }
+        };
     </script>
     <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* تحسين شكل حقول الأرقام */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-        .fade-in {
-            animation: fadeIn 0.25s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-16">
+<body data-page="home" class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24">
 
-    <!-- الهيدر العلوي -->
-    <header class="bg-white dark:bg-slate-900 shadow-sm sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800">
-        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/20">
-                    <!-- أيقونة دراجة نارية / توصيل -->
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-extrabold leading-tight">حسابات طلبات (الدليفري)</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">متابعة الشفتات والبنزين والتحويش والزيت</p>
-                </div>
+    <div id="gate" class="fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 flex items-center justify-center px-5">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-200/80 dark:border-slate-800 text-center fade-in">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/25">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             </div>
-            <!-- زر الوضع الليلي -->
-            <button id="themeToggle" type="button" aria-label="تغيير المظهر" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-                </svg>
-                <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-                </svg>
-            </button>
+            <h1 class="text-lg font-extrabold mb-1">حسابات طلبات (الدليفري)</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">متابعة الشفتات والبنزين والتحويش والزيت</p>
+            <p id="gateMsg" class="text-[11px] text-slate-500 dark:text-slate-400 mb-5">سجّل دخول بجوجل عشان تشوف بياناتك وتتحفظ على حسابك</p>
+            <div id="gsiWrap" class="flex justify-center mb-4"></div>
+            <p class="text-[10px] leading-5 text-slate-400 dark:text-slate-500">بياناتك محفوظة على حسابك وخاصة بيك لوحدك، ومحدش تاني يقدر يشوفها.</p>
         </div>
-    </header>
+    </div>
 
-    <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+    <div id="app" class="hidden">
+        <header class="bg-white dark:bg-slate-900 shadow-sm sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800">
+            <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/20">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base font-extrabold leading-tight">الرئيسية</h1>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">التقرير الكامل</p>
+                    </div>
+                </div>
+                <button id="themeToggle" type="button" aria-label="تغيير المظهر" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </header>
 
-        <!-- 1. ملخص الإجماليات الكلي (Dashboard Cards) -->
+        <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">أهلاً</p>
+            <p id="homeName" class="text-lg font-extrabold text-slate-800 dark:text-white">—</p>
+            <p id="homeCompany" class="text-[11px] text-slate-500 dark:text-slate-400">—</p>
+        </section>
+
+        <div id="homeOpenBanner" class="space-y-2"></div>
+
         <section aria-label="ملخص الإجماليات">
             <div class="grid grid-cols-2 gap-3">
-                <!-- الصافي بعد البنزين والتحويش ومصاريف الزيت -->
                 <div class="col-span-2 bg-gradient-to-l from-emerald-600 to-emerald-500 text-white rounded-2xl p-4 shadow-lg shadow-emerald-600/20 flex items-center justify-between">
                     <div>
                         <p class="text-emerald-100 text-xs font-semibold mb-1">الصافي المتاح للمصروف (الإجمالي)</p>
                         <p class="text-3xl font-black tracking-tight"><span id="totalNet">0</span> <span class="text-sm font-semibold">ج.م</span></p>
                         <p class="text-[11px] text-emerald-100/90 mt-1">بعد خصم البنزين والتحويش وتغيير الزيت</p>
                     </div>
-                    <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center">
-                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
-                        </svg>
-                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center"><span class="text-2xl">💰</span></div>
                 </div>
-
-                <!-- إجمالي الدخل -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800">
                     <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">إجمالي الدخل</p>
                     <p class="text-xl font-extrabold text-slate-800 dark:text-white mt-0.5"><span id="totalIncome">0</span> <span class="text-xs font-normal text-slate-500">ج.م</span></p>
                 </div>
-
-                <!-- إجمالي الأوردرات -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800">
                     <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">إجمالي الأوردرات</p>
                     <p class="text-xl font-extrabold text-orange-600 dark:text-orange-400 mt-0.5"><span id="totalOrders">0</span> <span class="text-xs font-normal text-slate-500">أوردر</span></p>
                 </div>
-
-                <!-- إجمالي التحويش -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800">
-                    <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">إجمالي التحويش (على جنب)</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">إجمالي التحويش</p>
                     <p class="text-xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5"><span id="totalSavings">0</span> <span class="text-xs font-normal text-slate-500">ج.م</span></p>
                 </div>
-
-                <!-- إجمالي البنزين -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800">
                     <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">إجمالي البنزين</p>
                     <p class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5"><span id="totalFuel">0</span> <span class="text-xs font-normal text-slate-500">ج.م</span></p>
@@ -128,1075 +95,49 @@
             </div>
         </section>
 
-        <!-- 2. ملخص الفترات: آخر 7 أيام / الشهر الحالي -->
         <section aria-label="ملخص الفترات" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
             <div class="flex items-center justify-between gap-2 mb-3">
                 <h2 class="text-sm font-extrabold text-slate-800 dark:text-white">ملخص الفترات</h2>
                 <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
-                    <button id="tab7Days" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white shadow-sm transition">
-                        آخر 7 أيام
-                    </button>
-                    <button id="tabMonth" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">
-                        الشهر الحالي
-                    </button>
+                    <button type="button" data-period="7days" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white shadow-sm transition">آخر 7 أيام</button>
+                    <button type="button" data-period="month" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">الشهر الحالي</button>
                 </div>
             </div>
-
-            <div id="periodSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5">
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">الأوردرات</p>
-                    <p id="periodOrders" class="text-base font-black text-orange-600 dark:text-orange-400 mt-0.5">0</p>
-                </div>
-                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5">
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">الساعات</p>
-                    <p id="periodHours" class="text-base font-black text-slate-800 dark:text-white mt-0.5">0</p>
-                </div>
-                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5">
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">إجمالي الدخل</p>
-                    <p id="periodGross" class="text-base font-black text-slate-800 dark:text-white mt-0.5">0 ج.م</p>
-                </div>
-                <div class="bg-emerald-50 dark:bg-emerald-950/30 rounded-xl p-2.5">
-                    <p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">الصافي</p>
-                    <p id="periodNet" class="text-base font-black text-emerald-700 dark:text-emerald-300 mt-0.5">0 ج.م</p>
-                </div>
-                <div class="bg-rose-50 dark:bg-rose-950/30 rounded-xl p-2.5">
-                    <p class="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">البنزين</p>
-                    <p id="periodFuel" class="text-sm font-extrabold text-rose-700 dark:text-rose-300 mt-0.5">0 ج.م</p>
-                </div>
-                <div class="bg-sky-50 dark:bg-sky-950/30 rounded-xl p-2.5">
-                    <p class="text-[11px] text-sky-600 dark:text-sky-400 font-semibold">التحويش</p>
-                    <p id="periodSavings" class="text-sm font-extrabold text-sky-700 dark:text-sky-300 mt-0.5">0 ج.م</p>
-                </div>
-                <div class="col-span-2 bg-amber-50 dark:bg-amber-950/30 rounded-xl p-2.5 flex items-center justify-between px-3.5">
-                    <span class="text-[11px] text-amber-800 dark:text-amber-300 font-bold">مصاريف تغيير الزيت في الفترة:</span>
-                    <span id="periodOilCost" class="text-sm font-black text-amber-900 dark:text-amber-200">0 ج.م</span>
-                </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5"><p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">الأوردرات</p><p id="periodOrders" class="text-base font-black text-orange-600 dark:text-orange-400 mt-0.5">0</p></div>
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5"><p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">الساعات</p><p id="periodHours" class="text-base font-black text-slate-800 dark:text-white mt-0.5">0</p></div>
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5"><p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">إجمالي الدخل</p><p id="periodGross" class="text-base font-black text-slate-800 dark:text-white mt-0.5">0</p></div>
+                <div class="bg-emerald-50 dark:bg-emerald-950/30 rounded-xl p-2.5"><p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">الصافي</p><p id="periodNet" class="text-base font-black text-emerald-700 dark:text-emerald-300 mt-0.5">0</p></div>
+                <div class="bg-rose-50 dark:bg-rose-950/30 rounded-xl p-2.5"><p class="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">البنزين</p><p id="periodFuel" class="text-sm font-extrabold text-rose-700 dark:text-rose-300 mt-0.5">0</p></div>
+                <div class="bg-sky-50 dark:bg-sky-950/30 rounded-xl p-2.5"><p class="text-[11px] text-sky-600 dark:text-sky-400 font-semibold">التحويش</p><p id="periodSavings" class="text-sm font-extrabold text-sky-700 dark:text-sky-300 mt-0.5">0</p></div>
+                <div class="col-span-2 bg-amber-50 dark:bg-amber-950/30 rounded-xl p-2.5 flex items-center justify-between px-3.5"><span class="text-[11px] text-amber-800 dark:text-amber-300 font-bold">مصاريف تغيير الزيت في الفترة:</span><span id="periodOilCost" class="text-sm font-black text-amber-900 dark:text-amber-200">0</span></div>
             </div>
         </section>
 
-        <!-- 3. كارت تنبيه ومتابعة تغيير الزيت (دورة 20 يوم) -->
-        <section id="oilCard" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 transition-all">
-            <div class="flex items-start justify-between gap-2 mb-3">
-                <div class="flex items-center gap-2.5">
-                    <div id="oilIconWrap" class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-sm text-slate-800 dark:text-white">متابعة تغيير الزيت (كل 20 يوم)</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
-                            آخر تغيير: <span id="lastOilDateDisplay" class="font-bold text-slate-700 dark:text-slate-200">-</span> • التكلفة: <span id="oilCostDisplay">250</span> ج.م
-                        </p>
-                    </div>
-                </div>
-                <span id="oilBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shrink-0">
-                    منذ 0 يوم
-                </span>
-            </div>
-
-            <!-- شريط التقدم لدورة الـ 20 يوم -->
-            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-2">
-                <div id="oilProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-                <span id="oilElapsedText">مر 0 يوم من أصل 20 يوم</span>
-                <span id="oilRemainingText" class="font-bold">متبقي 20 يوم</span>
-            </div>
-
-            <!-- رسالة التنبيه عند الاقتراب أو الاستحقاق -->
-            <div id="oilWarningBox" class="hidden mb-3 p-3 rounded-xl text-xs font-bold flex items-center gap-2">
-                <span id="oilWarnEmoji" class="text-base">⚠️</span>
-                <span id="oilWarnText"></span>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <button id="logOilChangeBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm transition active:scale-[0.98]">
-                    تم تغيير الزيت (<span id="oilBtnCost">250</span> جنيه)
-                </button>
-                <button id="editOilSettingsBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition">
-                    تاريخ / إعدادات الزيت
-                </button>
-            </div>
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-slate-600 dark:text-slate-300">عدد الأيام المسجلة</span><span id="homeShiftsCount" class="text-base font-black text-orange-600 dark:text-orange-400">0</span></div>
+            <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-600 dark:text-slate-300">آخر يوم</span><span id="homeLastDay" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">—</span></div>
+            <a href="shifts.html" class="mt-3 block text-center py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold">افتح صفحة الشفتات</a>
         </section>
+        </main>
 
-        <!-- 4. فورم تسجيل شفت اليوم -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
-            <div class="flex items-center justify-between mb-4">
-                <h2 id="formTitle" class="text-base font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
-                    تسجيل شغل اليوم
-                </h2>
-                <button id="cancelEditBtn" type="button" class="hidden text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white">
-                    إلغاء التعديل
-                </button>
+        <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
+            <div class="max-w-lg mx-auto px-2 py-1.5 flex items-center justify-around">
+                <a data-nav="home" href="index.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">📊</span>الرئيسية</a>
+                <a data-nav="shifts" href="shifts.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">⏱️</span>الشفتات</a>
+                <a data-nav="history" href="history.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">📋</span>السجل</a>
+                <a data-nav="oil" href="oil.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">🛢️</span>الزيت</a>
+                <a data-nav="settings" href="settings.html" class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-[11px]"><span class="text-lg">⚙️</span>الإعدادات</a>
             </div>
-
-            <form id="shiftForm" class="space-y-3.5">
-                <!-- تاريخ الشفت (افتراضي اليوم ويمكن تغييره بحرية) -->
-                <div>
-                    <label for="shiftDate" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">تاريخ الشفت (يمكنك اختيار أي يوم)</label>
-                    <input type="date" id="shiftDate" required
-                        class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
-                </div>
-
-                <!-- الأوردرات وسعر الأوردر -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="ordersInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">عدد الأوردرات *</label>
-                        <input type="number" id="ordersInput" inputmode="numeric" min="0" step="1" required placeholder="مثال: 30"
-                            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
-                    </div>
-                    <div>
-                        <label for="priceInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">سعر الأوردر (ج.م) *</label>
-                        <input type="number" id="priceInput" inputmode="decimal" step="0.5" min="0" required placeholder="25"
-                            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
-                    </div>
-                </div>
-
-                <!-- عدد الساعات ومصروف البنزين -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="hoursInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">عدد الساعات</label>
-                        <input type="number" id="hoursInput" inputmode="decimal" step="0.5" min="0" placeholder="مثال: 10"
-                            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
-                    </div>
-                    <div>
-                        <label for="fuelInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">البنزين (ج.م)</label>
-                        <input type="number" id="fuelInput" inputmode="decimal" step="1" min="0" placeholder="مثال: 100"
-                            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
-                    </div>
-                </div>
-
-                <!-- التحويش / على جنب -->
-                <div>
-                    <label for="savingsInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">مبلغ التحويش / على جنب (ج.م)</label>
-                    <input type="number" id="savingsInput" inputmode="decimal" step="1" min="0" placeholder="مثال: 200"
-                        class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500 transition">
-                </div>
-
-                <!-- معاينة الحساب الفوري (Live Preview) -->
-                <div class="rounded-xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200/80 dark:border-orange-900/60 p-3.5 space-y-2">
-                    <p class="text-[11px] font-bold text-orange-700 dark:text-orange-400">حساب الشفت لحظة بلحظة:</p>
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="bg-white dark:bg-slate-900 rounded-lg p-2 shadow-sm">
-                            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">إجمالي الدخل</p>
-                            <p class="text-sm font-black text-slate-800 dark:text-white"><span id="previewIncome">0</span> ج.م</p>
-                        </div>
-                        <div class="bg-white dark:bg-slate-900 rounded-lg p-2 shadow-sm">
-                            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">الصافي (بعد البنزين والتحويش)</p>
-                            <p class="text-sm font-black text-emerald-600 dark:text-emerald-400"><span id="previewNet">0</span> ج.م</p>
-                        </div>
-                        <div class="bg-white dark:bg-slate-900 rounded-lg p-2 shadow-sm">
-                            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">متوسط الساعة</p>
-                            <p class="text-sm font-black text-sky-600 dark:text-sky-400"><span id="previewHourly">0</span> ج.م</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- زر الحفظ الرئيسي -->
-                <button id="submitShiftBtn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white text-base font-extrabold shadow-lg shadow-orange-500/25 transition active:scale-[0.98]">
-                    حفظ يوم الشغل
-                </button>
-            </form>
-        </section>
-
-        <!-- 5. سجل الأيام ومصاريف الزيت -->
-        <section>
-            <div class="flex items-center justify-between mb-3 px-1">
-                <h2 class="text-base font-extrabold text-slate-800 dark:text-white">سجل الشفتات والزيت (<span id="entriesCount">0</span>)</h2>
-                <button id="clearAllBtn" type="button" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline hidden">
-                    مسح الكل
-                </button>
-            </div>
-
-            <!-- حاوية الكروت -->
-            <div id="historyList" class="space-y-3">
-                <!-- سيتم إضافة الكروت هنا عبر JavaScript -->
-            </div>
-
-            <!-- حالة السجل الفارغ -->
-            <div id="emptyState" class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-dashed border-slate-300 dark:border-slate-700">
-                <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl">📝</div>
-                <p class="font-bold text-slate-700 dark:text-slate-200 text-sm">لسه مفيش أيام متسجلة</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">سجّل أول شفت ليك فوق عشان تشوف حساباتك أول بأول</p>
-            </div>
-        </section>
-
-        <!-- 6. النسخ الاحتياطي وتصدير/استيراد البيانات -->
-        <section aria-label="النسخ الاحتياطي والبيانات" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
-            <h2 class="text-sm font-extrabold text-slate-800 dark:text-white mb-1">حفظ نسخة احتياطية وتصدير البيانات</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">بياناتك محفوظة تلقائيًا على الموبايل، ويمكنك تصديرها أو استعادتها في أي وقت.</p>
-            <div class="grid grid-cols-3 gap-2">
-                <button id="exportJsonBtn" type="button" class="py-2.5 px-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-[0.98]">
-                    تصدير JSON
-                </button>
-                <button id="exportCsvBtn" type="button" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-[0.98]">
-                    تصدير CSV
-                </button>
-                <button id="importJsonBtn" type="button" class="py-2.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition active:scale-[0.98]">
-                    استيراد JSON
-                </button>
-            </div>
-            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
-        </section>
-
-        <!-- تلميح الإضافة للشاشة الرئيسية -->
-        <footer class="bg-sky-50 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-900/50 rounded-2xl p-4 text-center">
-            <p class="text-xs font-bold text-sky-800 dark:text-sky-300 mb-1">💡 نصيحة عشان تفتحه بضغطة واحدة زي التطبيق</p>
-            <p class="text-[11px] text-sky-700 dark:text-sky-400 leading-relaxed">
-                من إعدادات المتصفح على موبايلك، اختار <strong>"إضافة إلى الشاشة الرئيسية" (Add to Home Screen)</strong> وهينزل على شاشة موبايلك وتفتحه في ثانية!
-            </p>
-        </footer>
-    </main>
-
-    <!-- نافذة تعديل إعدادات وتاريخ الزيت (Modal) -->
-    <div id="oilModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-sm shadow-2xl border border-slate-200 dark:border-slate-800 fade-in">
-            <h3 class="text-base font-extrabold mb-3">إعدادات وتاريخ تغيير الزيت</h3>
-            <div class="space-y-3">
-                <div>
-                    <label for="lastOilDateInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">تاريخ آخر تغيير زيت</label>
-                    <input type="date" id="lastOilDateInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
-                </div>
-                <div>
-                    <label for="oilTargetInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">دورة تغيير الزيت (بالأيام)</label>
-                    <input type="number" id="oilTargetInput" min="1" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
-                </div>
-                <div>
-                    <label for="oilCostInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">تكلفة تغيير الزيت (ج.م)</label>
-                    <input type="number" id="oilCostInput" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
-                </div>
-            </div>
-            <div class="flex gap-2 mt-4">
-                <button id="saveOilSettingsBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-orange-500 text-white text-sm font-bold hover:bg-orange-600">حفظ</button>
-                <button id="closeOilModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold">إلغاء</button>
-            </div>
-        </div>
+        </nav>
     </div>
 
-    <!-- نافذة التأكيد المخصصة (بديل confirm) -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 w-full max-w-xs shadow-2xl border border-slate-200 dark:border-slate-800 text-center fade-in">
-            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">🗑️</div>
-            <h3 id="confirmTitle" class="text-base font-extrabold mb-1">تأكيد الحذف</h3>
-            <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mb-4">هل أنت متأكد؟</p>
-            <div class="flex gap-2">
-                <button id="confirmYesBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700">نعم، متأكد</button>
-                <button id="confirmNoBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold">إلغاء</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- إشعار Toast -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl transition-all max-w-[92vw] text-center">
-        تم الحفظ بنجاح
-    </div>
-
-    <script>
-        // --- مفاتيح التخزين المحلي ---
-        const STORAGE_KEYS = {
-            ENTRIES: 'delivery_entries_v2',
-            SETTINGS: 'delivery_settings_v2',
-            OIL: 'delivery_oil_v2',
-            THEME: 'delivery_theme_v2'
-        };
-
-        // --- إرجاع تاريخ اليوم بصيغة YYYY-MM-DD بالتوقيت المحلي ---
-        function getTodayISO() {
-            const now = new Date();
-            const offsetMs = now.getTimezoneOffset() * 60000;
-            return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
-        }
-
-        // --- حساب الفرق بالأيام بين تاريخين (YYYY-MM-DD) ---
-        function diffDaysISO(startISO, endISO) {
-            if (!startISO || !endISO) return 0;
-            const [sy, sm, sd] = startISO.split('-').map(Number);
-            const [ey, em, ed] = endISO.split('-').map(Number);
-            const startUTC = Date.UTC(sy, sm - 1, sd);
-            const endUTC = Date.UTC(ey, em - 1, ed);
-            return Math.max(0, Math.floor((endUTC - startUTC) / 86400000));
-        }
-
-        // --- تنسيق تاريخ عربي مقروء ---
-        function formatArabicDate(isoDate) {
-            if (!isoDate) return '-';
-            const [y, m, d] = isoDate.split('-').map(Number);
-            const dt = new Date(Date.UTC(y, m - 1, d));
-            return dt.toLocaleDateString('ar-EG', {
-                weekday: 'short',
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-                timeZone: 'UTC'
-            });
-        }
-
-        // --- الحالة الافتراضية ---
-        // entries تدعم نوعين: 'shift' (شفت عمل) و 'oil' (مصروف تغيير زيت 250 ج.م)
-        let entries = [];
-        let settings = { lastOrderPrice: 25 };
-        let oilState = {
-            lastChangeDate: getTodayISO(),
-            targetDays: 20,
-            cost: 250
-        };
-        let activePeriodTab = '7days'; // '7days' أو 'month'
-        let editingEntryId = null;
-        let confirmCallback = null;
-
-        // --- عناصر DOM ---
-        const el = {
-            totalNet: document.getElementById('totalNet'),
-            totalIncome: document.getElementById('totalIncome'),
-            totalOrders: document.getElementById('totalOrders'),
-            totalSavings: document.getElementById('totalSavings'),
-            totalFuel: document.getElementById('totalFuel'),
-
-            tab7Days: document.getElementById('tab7Days'),
-            tabMonth: document.getElementById('tabMonth'),
-            periodOrders: document.getElementById('periodOrders'),
-            periodHours: document.getElementById('periodHours'),
-            periodGross: document.getElementById('periodGross'),
-            periodNet: document.getElementById('periodNet'),
-            periodFuel: document.getElementById('periodFuel'),
-            periodSavings: document.getElementById('periodSavings'),
-            periodOilCost: document.getElementById('periodOilCost'),
-
-            lastOilDateDisplay: document.getElementById('lastOilDateDisplay'),
-            oilCostDisplay: document.getElementById('oilCostDisplay'),
-            oilBtnCost: document.getElementById('oilBtnCost'),
-            oilBadge: document.getElementById('oilBadge'),
-            oilProgressBar: document.getElementById('oilProgressBar'),
-            oilElapsedText: document.getElementById('oilElapsedText'),
-            oilRemainingText: document.getElementById('oilRemainingText'),
-            oilWarningBox: document.getElementById('oilWarningBox'),
-            oilWarnEmoji: document.getElementById('oilWarnEmoji'),
-            oilWarnText: document.getElementById('oilWarnText'),
-            logOilChangeBtn: document.getElementById('logOilChangeBtn'),
-            editOilSettingsBtn: document.getElementById('editOilSettingsBtn'),
-
-            oilModal: document.getElementById('oilModal'),
-            lastOilDateInput: document.getElementById('lastOilDateInput'),
-            oilTargetInput: document.getElementById('oilTargetInput'),
-            oilCostInput: document.getElementById('oilCostInput'),
-            saveOilSettingsBtn: document.getElementById('saveOilSettingsBtn'),
-            closeOilModalBtn: document.getElementById('closeOilModalBtn'),
-
-            formTitle: document.getElementById('formTitle'),
-            cancelEditBtn: document.getElementById('cancelEditBtn'),
-            submitShiftBtn: document.getElementById('submitShiftBtn'),
-            shiftForm: document.getElementById('shiftForm'),
-            shiftDate: document.getElementById('shiftDate'),
-            ordersInput: document.getElementById('ordersInput'),
-            priceInput: document.getElementById('priceInput'),
-            hoursInput: document.getElementById('hoursInput'),
-            fuelInput: document.getElementById('fuelInput'),
-            savingsInput: document.getElementById('savingsInput'),
-            previewIncome: document.getElementById('previewIncome'),
-            previewNet: document.getElementById('previewNet'),
-            previewHourly: document.getElementById('previewHourly'),
-
-            historyList: document.getElementById('historyList'),
-            emptyState: document.getElementById('emptyState'),
-            entriesCount: document.getElementById('entriesCount'),
-            clearAllBtn: document.getElementById('clearAllBtn'),
-
-            exportJsonBtn: document.getElementById('exportJsonBtn'),
-            exportCsvBtn: document.getElementById('exportCsvBtn'),
-            importJsonBtn: document.getElementById('importJsonBtn'),
-            importFileInput: document.getElementById('importFileInput'),
-
-            themeToggle: document.getElementById('themeToggle'),
-            confirmModal: document.getElementById('confirmModal'),
-            confirmTitle: document.getElementById('confirmTitle'),
-            confirmMessage: document.getElementById('confirmMessage'),
-            confirmYesBtn: document.getElementById('confirmYesBtn'),
-            confirmNoBtn: document.getElementById('confirmNoBtn'),
-            toast: document.getElementById('toast')
-        };
-
-        // --- تحميل البيانات وتوافقها مع الإصدار السابق ---
-        function loadData() {
-            try {
-                const savedEntries = localStorage.getItem(STORAGE_KEYS.ENTRIES) || localStorage.getItem('delivery_entries_v1');
-                const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS) || localStorage.getItem('delivery_settings_v1');
-                const savedOil = localStorage.getItem(STORAGE_KEYS.OIL) || localStorage.getItem('delivery_oil_v1');
-                const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || localStorage.getItem('delivery_theme_v1');
-
-                if (savedEntries) {
-                    const parsed = JSON.parse(savedEntries);
-                    if (Array.isArray(parsed)) {
-                        entries = parsed.map(item => ({
-                            type: item.type || 'shift',
-                            id: item.id || String(Date.now() + Math.random()),
-                            date: item.date || getTodayISO(),
-                            label: item.label || '',
-                            orders: Number(item.orders) || 0,
-                            price: Number(item.price) || 0,
-                            hours: Number(item.hours) || 0,
-                            fuel: Number(item.fuel) || 0,
-                            savings: Number(item.savings) || 0,
-                            oilCost: Number(item.oilCost) || 0,
-                            income: Number(item.income) || ((Number(item.orders) || 0) * (Number(item.price) || 0)),
-                            net: Number(item.net) || 0
-                        }));
-                    }
-                }
-
-                if (savedSettings) {
-                    const parsedSettings = JSON.parse(savedSettings);
-                    settings.lastOrderPrice = Number(parsedSettings.lastOrderPrice ?? parsedSettings.defaultPrice ?? 25) || 25;
-                }
-
-                if (savedOil) {
-                    const parsedOil = JSON.parse(savedOil);
-                    oilState.targetDays = Math.max(1, Number(parsedOil.targetDays) || 20);
-                    oilState.cost = Math.max(0, Number(parsedOil.cost) || 250);
-                    if (parsedOil.lastChangeDate) {
-                        oilState.lastChangeDate = parsedOil.lastChangeDate;
-                    } else if (typeof parsedOil.daysWorked === 'number') {
-                        // تحويل عدد الأيام السابقة إلى تاريخ تقريبي للبدء
-                        const backMs = parsedOil.daysWorked * 86400000;
-                        const d = new Date(Date.now() - backMs);
-                        oilState.lastChangeDate = d.toISOString().slice(0, 10);
-                    }
-                }
-
-                if (savedTheme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                }
-            } catch (e) {
-                console.error('خطأ في تحميل البيانات:', e);
-            }
-
-            el.shiftDate.value = getTodayISO();
-            el.priceInput.value = settings.lastOrderPrice;
-        }
-
-        // --- حفظ البيانات في localStorage ---
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(entries));
-                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
-                localStorage.setItem(STORAGE_KEYS.OIL, JSON.stringify(oilState));
-            } catch (e) {
-                showToast('تعذر حفظ البيانات في ذاكرة المتصفح');
-            }
-        }
-
-        // --- تنسيق الأرقام ---
-        function fmt(num) {
-            return Number(num || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-        }
-
-        // --- إشعار Toast ---
-        let toastTimer = null;
-        function showToast(msg) {
-            el.toast.textContent = msg;
-            el.toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                el.toast.classList.add('hidden');
-            }, 2800);
-        }
-
-        // --- نافذة تأكيد مخصصة ---
-        function showConfirm(title, message, onConfirm) {
-            el.confirmTitle.textContent = title;
-            el.confirmMessage.textContent = message;
-            confirmCallback = onConfirm;
-            el.confirmModal.classList.remove('hidden');
-            el.confirmModal.classList.add('flex');
-        }
-
-        function closeConfirm() {
-            el.confirmModal.classList.add('hidden');
-            el.confirmModal.classList.remove('flex');
-            confirmCallback = null;
-        }
-
-        el.confirmYesBtn.addEventListener('click', () => {
-            if (confirmCallback) confirmCallback();
-            closeConfirm();
-        });
-        el.confirmNoBtn.addEventListener('click', closeConfirm);
-
-        // --- حسابات الشفت لحظة بلحظة ---
-        function calculateShiftValues(orders, price, hours, fuel, savings) {
-            const safeOrders = Math.max(0, Number(orders) || 0);
-            const safePrice = Math.max(0, Number(price) || 0);
-            const safeHours = Math.max(0, Number(hours) || 0);
-            const safeFuel = Math.max(0, Number(fuel) || 0);
-            const safeSavings = Math.max(0, Number(savings) || 0);
-
-            const income = safeOrders * safePrice;
-            const net = income - safeFuel - safeSavings;
-            const hourly = safeHours > 0 ? (income / safeHours) : 0;
-
-            return { orders: safeOrders, price: safePrice, hours: safeHours, fuel: safeFuel, savings: safeSavings, income, net, hourly };
-        }
-
-        function updateLivePreview() {
-            const calc = calculateShiftValues(
-                el.ordersInput.value,
-                el.priceInput.value,
-                el.hoursInput.value,
-                el.fuelInput.value,
-                el.savingsInput.value
-            );
-            el.previewIncome.textContent = fmt(calc.income);
-            el.previewNet.textContent = fmt(calc.net);
-            el.previewHourly.textContent = fmt(calc.hourly);
-        }
-
-        [el.ordersInput, el.priceInput, el.hoursInput, el.fuelInput, el.savingsInput].forEach(input => {
-            input.addEventListener('input', updateLivePreview);
-        });
-
-        // --- تبديل تبويب ملخص الفترات (آخر 7 أيام / الشهر الحالي) ---
-        function setPeriodTab(tab) {
-            activePeriodTab = tab;
-            if (tab === '7days') {
-                el.tab7Days.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white shadow-sm transition';
-                el.tabMonth.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
-            } else {
-                el.tabMonth.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white shadow-sm transition';
-                el.tab7Days.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
-            }
-            renderPeriodSummary();
-        }
-
-        el.tab7Days.addEventListener('click', () => setPeriodTab('7days'));
-        el.tabMonth.addEventListener('click', () => setPeriodTab('month'));
-
-        // --- حساب وعرض ملخص الفترة المختارة ---
-        function renderPeriodSummary() {
-            const todayISO = getTodayISO();
-            const currentMonthPrefix = todayISO.slice(0, 7); // YYYY-MM
-
-            const filtered = entries.filter(item => {
-                if (!item.date) return false;
-                if (activePeriodTab === 'month') {
-                    return item.date.startsWith(currentMonthPrefix);
-                }
-                // آخر 7 أيام شاملة اليوم (اليوم و 6 أيام سابقة)
-                const daysAgo = diffDaysISO(item.date, todayISO);
-                const isNotFuture = item.date <= todayISO;
-                return isNotFuture && daysAgo < 7;
-            });
-
-            let orders = 0, hours = 0, gross = 0, fuel = 0, savings = 0, oilCost = 0;
-
-            filtered.forEach(item => {
-                if (item.type === 'oil') {
-                    oilCost += Number(item.oilCost) || 0;
-                } else {
-                    orders += Number(item.orders) || 0;
-                    hours += Number(item.hours) || 0;
-                    gross += Number(item.income) || 0;
-                    fuel += Number(item.fuel) || 0;
-                    savings += Number(item.savings) || 0;
-                }
-            });
-
-            const net = gross - fuel - savings - oilCost;
-
-            el.periodOrders.textContent = fmt(orders);
-            el.periodHours.textContent = fmt(hours);
-            el.periodGross.textContent = `${fmt(gross)} ج.م`;
-            el.periodNet.textContent = `${fmt(net)} ج.م`;
-            el.periodFuel.textContent = `${fmt(fuel)} ج.م`;
-            el.periodSavings.textContent = `${fmt(savings)} ج.م`;
-            el.periodOilCost.textContent = `${fmt(oilCost)} ج.م`;
-        }
-
-        // --- تحديث كارت متابعة الزيت (دورة 20 يوم) ---
-        function renderOilTracker() {
-            const todayISO = getTodayISO();
-            const elapsed = diffDaysISO(oilState.lastChangeDate, todayISO);
-            const target = Math.max(1, oilState.targetDays);
-            const remaining = target - elapsed;
-            const pct = Math.min(100, Math.round((elapsed / target) * 100));
-
-            el.lastOilDateDisplay.textContent = formatArabicDate(oilState.lastChangeDate);
-            el.oilCostDisplay.textContent = fmt(oilState.cost);
-            el.oilBtnCost.textContent = fmt(oilState.cost);
-            el.oilProgressBar.style.width = `${pct}%`;
-            el.oilElapsedText.textContent = `مر ${elapsed} يوم من أصل ${target} يوم`;
-
-            if (remaining > 0) {
-                el.oilRemainingText.textContent = `متبقي ${remaining} ${remaining === 1 ? 'يوم' : 'أيام'}`;
-                el.oilBadge.textContent = `مر ${elapsed} / ${target} يوم`;
-            } else if (remaining === 0) {
-                el.oilRemainingText.textContent = 'اليوم هو اليوم الـ 20!';
-                el.oilBadge.textContent = 'مستحق اليوم';
-            } else {
-                const overdue = Math.abs(remaining);
-                el.oilRemainingText.textContent = `متأخر ${overdue} ${overdue === 1 ? 'يوم' : 'أيام'}`;
-                el.oilBadge.textContent = `متأخر ${overdue} يوم`;
-            }
-
-            if (elapsed >= target) {
-                el.oilWarningBox.className = 'mb-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2';
-                el.oilWarnEmoji.textContent = '⚠️';
-                el.oilWarnText.textContent = `اكتملت دورة الـ ${target} أيام! يُنصح بتغيير الزيت الآن (${fmt(oilState.cost)} ج.م).`;
-                el.oilProgressBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
-                el.oilBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 shrink-0';
-            } else if (remaining <= 3) {
-                el.oilWarningBox.className = 'mb-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center gap-2';
-                el.oilWarnEmoji.textContent = '🔔';
-                el.oilWarnText.textContent = `اقترب موعد تغيير الزيت (متبقي ${remaining} ${remaining === 1 ? 'يوم' : 'أيام'}).`;
-                el.oilProgressBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
-                el.oilBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 shrink-0';
-            } else {
-                el.oilWarningBox.classList.add('hidden');
-                el.oilProgressBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
-                el.oilBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shrink-0';
-            }
-        }
-
-        // --- تحديث الواجهة بالكامل ---
-        function render() {
-            let sumOrders = 0, sumIncome = 0, sumFuel = 0, sumSavings = 0, sumOilCost = 0;
-
-            entries.forEach(item => {
-                if (item.type === 'oil') {
-                    sumOilCost += Number(item.oilCost) || 0;
-                } else {
-                    sumOrders += Number(item.orders) || 0;
-                    sumIncome += Number(item.income) || 0;
-                    sumFuel += Number(item.fuel) || 0;
-                    sumSavings += Number(item.savings) || 0;
-                }
-            });
-
-            const totalNet = sumIncome - sumFuel - sumSavings - sumOilCost;
-
-            el.totalOrders.textContent = fmt(sumOrders);
-            el.totalIncome.textContent = fmt(sumIncome);
-            el.totalFuel.textContent = fmt(sumFuel);
-            el.totalSavings.textContent = fmt(sumSavings);
-            el.totalNet.textContent = fmt(totalNet);
-
-            renderOilTracker();
-            renderPeriodSummary();
-
-            // ترتيب السجل من الأحدث تاريخًا ثم الأحدث إضافة
-            const sortedEntries = [...entries].sort((a, b) => {
-                if (b.date !== a.date) return b.date.localeCompare(a.date);
-                return String(b.id).localeCompare(String(a.id));
-            });
-
-            el.entriesCount.textContent = entries.length;
-            if (sortedEntries.length === 0) {
-                el.emptyState.classList.remove('hidden');
-                el.clearAllBtn.classList.add('hidden');
-                el.historyList.innerHTML = '';
-            } else {
-                el.emptyState.classList.add('hidden');
-                el.clearAllBtn.classList.remove('hidden');
-
-                el.historyList.innerHTML = sortedEntries.map(item => {
-                    if (item.type === 'oil') {
-                        return `
-                            <article class="bg-amber-50/60 dark:bg-amber-950/20 rounded-2xl p-4 shadow-sm border border-amber-200/80 dark:border-amber-900/50 fade-in">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 mb-1">صيانة / زيت</span>
-                                        <h3 class="font-extrabold text-sm text-slate-800 dark:text-white">تغيير زيت الموتوسيكل</h3>
-                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${formatArabicDate(item.date)}</p>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-sm font-black text-amber-700 dark:text-amber-300">-${fmt(item.oilCost)} ج.م</span>
-                                        <button type="button" onclick="deleteEntry('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition" title="حذف السجل">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </div>
-                            </article>
-                        `;
-                    }
-
-                    const hourly = item.hours > 0 ? (item.income / item.hours) : 0;
-                    return `
-                        <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 fade-in">
-                            <div class="flex items-start justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800">
-                                <div>
-                                    <h3 class="font-extrabold text-sm text-slate-800 dark:text-white">${formatArabicDate(item.date)}</h3>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                        ${fmt(item.orders)} أوردر × ${fmt(item.price)} ج.م
-                                        ${item.hours > 0 ? `• ${fmt(item.hours)} ساعة (متوسط ${fmt(hourly)} ج.م/س)` : ''}
-                                    </p>
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" onclick="startEditEntry('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/30 transition" title="تعديل الشفت">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                        </svg>
-                                    </button>
-                                    <button type="button" onclick="deleteEntry('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition" title="حذف الشفت">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-4 gap-2 text-center">
-                                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2">
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">الدخل</p>
-                                    <p class="text-xs font-extrabold text-slate-800 dark:text-white">${fmt(item.income)}</p>
-                                </div>
-                                <div class="bg-rose-50 dark:bg-rose-950/30 rounded-xl p-2">
-                                    <p class="text-[10px] text-rose-600 dark:text-rose-400 font-semibold">البنزين</p>
-                                    <p class="text-xs font-extrabold text-rose-700 dark:text-rose-300">${fmt(item.fuel)}</p>
-                                </div>
-                                <div class="bg-sky-50 dark:bg-sky-950/30 rounded-xl p-2">
-                                    <p class="text-[10px] text-sky-600 dark:text-sky-400 font-semibold">التحويش</p>
-                                    <p class="text-xs font-extrabold text-sky-700 dark:text-sky-300">${fmt(item.savings)}</p>
-                                </div>
-                                <div class="bg-emerald-50 dark:bg-emerald-950/30 rounded-xl p-2">
-                                    <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">الصافي</p>
-                                    <p class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">${fmt(item.net)}</p>
-                                </div>
-                            </div>
-                        </article>
-                    `;
-                }).join('');
-            }
-        }
-
-        // --- إعادة ضبط الفورم لحالة إضافة شفت جديد ---
-        function resetShiftFormToNew() {
-            editingEntryId = null;
-            el.formTitle.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> تسجيل شغل اليوم';
-            el.submitShiftBtn.textContent = 'حفظ يوم الشغل';
-            el.cancelEditBtn.classList.add('hidden');
-            el.shiftDate.value = getTodayISO();
-            el.ordersInput.value = '';
-            el.hoursInput.value = '';
-            el.fuelInput.value = '';
-            el.savingsInput.value = '';
-            el.priceInput.value = settings.lastOrderPrice;
-            updateLivePreview();
-        }
-
-        el.cancelEditBtn.addEventListener('click', resetShiftFormToNew);
-
-        // --- بدء تعديل شفت قائم ---
-        window.startEditEntry = function(id) {
-            const target = entries.find(item => item.id === id && item.type === 'shift');
-            if (!target) return;
-
-            editingEntryId = id;
-            el.formTitle.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> تعديل بيانات الشفت';
-            el.submitShiftBtn.textContent = 'تحديث بيانات الشفت';
-            el.cancelEditBtn.classList.remove('hidden');
-
-            el.shiftDate.value = target.date;
-            el.ordersInput.value = target.orders;
-            el.priceInput.value = target.price;
-            el.hoursInput.value = target.hours || '';
-            el.fuelInput.value = target.fuel || '';
-            el.savingsInput.value = target.savings || '';
-            updateLivePreview();
-
-            el.shiftForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        };
-
-        // --- حفظ أو تحديث شفت ---
-        el.shiftForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const dateVal = el.shiftDate.value || getTodayISO();
-            const calc = calculateShiftValues(
-                el.ordersInput.value,
-                el.priceInput.value,
-                el.hoursInput.value,
-                el.fuelInput.value,
-                el.savingsInput.value
-            );
-
-            if (calc.orders <= 0 || calc.price <= 0) {
-                showToast('من فضلك أدخل عدد الأوردرات وسعر الأوردر');
-                return;
-            }
-
-            if (editingEntryId) {
-                entries = entries.map(item => {
-                    if (item.id === editingEntryId) {
-                        return {
-                            ...item,
-                            date: dateVal,
-                            orders: calc.orders,
-                            price: calc.price,
-                            hours: calc.hours,
-                            fuel: calc.fuel,
-                            savings: calc.savings,
-                            income: calc.income,
-                            net: calc.net
-                        };
-                    }
-                    return item;
-                });
-                settings.lastOrderPrice = calc.price;
-                saveData();
-                render();
-                resetShiftFormToNew();
-                showToast('تم تحديث بيانات الشفت بنجاح ✅');
-                return;
-            }
-
-            const newEntry = {
-                type: 'shift',
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                date: dateVal,
-                orders: calc.orders,
-                price: calc.price,
-                hours: calc.hours,
-                fuel: calc.fuel,
-                savings: calc.savings,
-                oilCost: 0,
-                income: calc.income,
-                net: calc.net
-            };
-
-            entries.push(newEntry);
-            settings.lastOrderPrice = calc.price;
-
-            saveData();
-            render();
-            resetShiftFormToNew();
-            showToast('تم حفظ يوم الشغل بنجاح ✅');
-        });
-
-        // --- زر "تم تغيير الزيت (250 جنيه)" ---
-        el.logOilChangeBtn.addEventListener('click', () => {
-            const costToLog = Math.max(0, Number(oilState.cost) || 250);
-            showConfirm(
-                'تأكيد تغيير الزيت',
-                `سيتم تسجيل مصروف تغيير زيت بقيمة ${fmt(costToLog)} ج.م وتصفير عداد الـ ${oilState.targetDays} يوم بدءًا من اليوم.`,
-                () => {
-                    const today = getTodayISO();
-                    oilState.lastChangeDate = today;
-                    entries.push({
-                        type: 'oil',
-                        id: `${Date.now()}_oil`,
-                        date: today,
-                        orders: 0,
-                        price: 0,
-                        hours: 0,
-                        fuel: 0,
-                        savings: 0,
-                        oilCost: costToLog,
-                        income: 0,
-                        net: -costToLog
-                    });
-                    saveData();
-                    render();
-                    showToast(`تم تسجيل تغيير الزيت (${fmt(costToLog)} ج.م) وبدء دورة جديدة 🛢️`);
-                }
-            );
-        });
-
-        // --- حذف سجل واحد ---
-        window.deleteEntry = function(id) {
-            showConfirm('حذف السجل', 'هل تريد حذف هذا السجل نهائيًا؟', () => {
-                if (editingEntryId === id) {
-                    resetShiftFormToNew();
-                }
-                entries = entries.filter(item => item.id !== id);
-                saveData();
-                render();
-                showToast('تم الحذف');
-            });
-        };
-
-        // --- مسح كل البيانات ---
-        el.clearAllBtn.addEventListener('click', () => {
-            showConfirm('مسح كل السجل', 'سيتم مسح جميع الشفتات ومصاريف الزيت المسجلة. هل أنت متأكد؟', () => {
-                entries = [];
-                resetShiftFormToNew();
-                saveData();
-                render();
-                showToast('تم مسح السجل بالكامل');
-            });
-        });
-
-        // --- نافذة تعديل إعدادات وتاريخ الزيت ---
-        el.editOilSettingsBtn.addEventListener('click', () => {
-            el.lastOilDateInput.value = oilState.lastChangeDate || getTodayISO();
-            el.oilTargetInput.value = oilState.targetDays;
-            el.oilCostInput.value = oilState.cost;
-            el.oilModal.classList.remove('hidden');
-            el.oilModal.classList.add('flex');
-        });
-
-        el.closeOilModalBtn.addEventListener('click', () => {
-            el.oilModal.classList.add('hidden');
-            el.oilModal.classList.remove('flex');
-        });
-
-        el.saveOilSettingsBtn.addEventListener('click', () => {
-            const chosenDate = el.lastOilDateInput.value || getTodayISO();
-            const target = parseInt(el.oilTargetInput.value, 10);
-            const cost = parseFloat(el.oilCostInput.value);
-
-            oilState.lastChangeDate = chosenDate;
-            if (target > 0) oilState.targetDays = target;
-            if (!isNaN(cost) && cost >= 0) oilState.cost = cost;
-
-            saveData();
-            render();
-            el.oilModal.classList.add('hidden');
-            el.oilModal.classList.remove('flex');
-            showToast('تم تحديث إعدادات الزيت');
-        });
-
-        // --- تصدير واستيراد البيانات (JSON / CSV) ---
-        function downloadFile(content, filename, mimeType) {
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
-
-        el.exportJsonBtn.addEventListener('click', () => {
-            const payload = {
-                app: 'delivery_tracker',
-                version: 2,
-                exportedAt: new Date().toISOString(),
-                settings,
-                oilState,
-                entries
-            };
-            downloadFile(
-                JSON.stringify(payload, null, 2),
-                `talabat-backup-${getTodayISO()}.json`,
-                'application/json;charset=utf-8'
-            );
-            showToast('تم تصدير نسخة JSON بنجاح');
-        });
-
-        el.exportCsvBtn.addEventListener('click', () => {
-            const headers = [
-                'التاريخ',
-                'النوع',
-                'عدد الأوردرات',
-                'سعر الأوردر',
-                'الساعات',
-                'إجمالي الدخل',
-                'البنزين',
-                'التحويش',
-                'مصاريف الزيت',
-                'الصافي'
-            ];
-
-            const rows = entries.map(item => {
-                const isOil = item.type === 'oil';
-                return [
-                    item.date,
-                    isOil ? 'تغيير زيت' : 'شفت عمل',
-                    isOil ? 0 : item.orders,
-                    isOil ? 0 : item.price,
-                    isOil ? 0 : item.hours,
-                    isOil ? 0 : item.income,
-                    isOil ? 0 : item.fuel,
-                    isOil ? 0 : item.savings,
-                    isOil ? item.oilCost : 0,
-                    item.net
-                ].map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(',');
-            });
-
-            // إضافة UTF-8 BOM لضمان ظهور الحروف العربية بشكل سليم في Excel و Google Sheets
-            const csvWithBom = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-            downloadFile(
-                csvWithBom,
-                `talabat-report-${getTodayISO()}.csv`,
-                'text/csv;charset=utf-8;'
-            );
-            showToast('تم تصدير ملف CSV بنجاح');
-        });
-
-        el.importJsonBtn.addEventListener('click', () => {
-            el.importFileInput.value = '';
-            el.importFileInput.click();
-        });
-
-        el.importFileInput.addEventListener('change', (event) => {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = () => {
-                try {
-                    const data = JSON.parse(String(reader.result || '{}'));
-                    const importedEntries = Array.isArray(data) ? data : data.entries;
-                    if (!Array.isArray(importedEntries)) {
-                        showToast('ملف النسخة الاحتياطية غير صالح');
-                        return;
-                    }
-
-                    showConfirm(
-                        'استعادة نسخة احتياطية',
-                        `سيتم استبدال البيانات الحالية بـ ${importedEntries.length} سجل من الملف. هل تريد المتابعة؟`,
-                        () => {
-                            entries = importedEntries.map(item => ({
-                                type: item.type === 'oil' ? 'oil' : 'shift',
-                                id: item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                                date: item.date || getTodayISO(),
-                                orders: Number(item.orders) || 0,
-                                price: Number(item.price) || 0,
-                                hours: Number(item.hours) || 0,
-                                fuel: Number(item.fuel) || 0,
-                                savings: Number(item.savings) || 0,
-                                oilCost: Number(item.oilCost) || 0,
-                                income: Number(item.income) || ((Number(item.orders) || 0) * (Number(item.price) || 0)),
-                                net: Number(item.net) || 0
-                            }));
-
-                            if (data.settings && Number(data.settings.lastOrderPrice) > 0) {
-                                settings.lastOrderPrice = Number(data.settings.lastOrderPrice);
-                            }
-                            if (data.oilState) {
-                                oilState = {
-                                    lastChangeDate: data.oilState.lastChangeDate || getTodayISO(),
-                                    targetDays: Math.max(1, Number(data.oilState.targetDays) || 20),
-                                    cost: Math.max(0, Number(data.oilState.cost) || 250)
-                                };
-                            }
-
-                            saveData();
-                            render();
-                            resetShiftFormToNew();
-                            showToast('تم استيراد البيانات واستعادتها بنجاح ✅');
-                        }
-                    );
-                } catch (err) {
-                    showToast('تعذر قراءة ملف JSON');
-                }
-            };
-            reader.readAsText(file);
-        });
-
-        // --- تبديل الوضع الليلي ---
-        el.themeToggle.addEventListener('click', () => {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
-        });
-
-        // --- التشغيل الأولي ---
-        loadData();
-        updateLivePreview();
-        render();
-    </script>
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl transition-all max-w-[92vw] text-center">تم</div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="app.js"></script>
 </body>
 </html>
