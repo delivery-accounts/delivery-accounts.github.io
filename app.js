@@ -292,7 +292,7 @@ function buildGate() {
       '<div id="viewSignup" class="hidden text-right">' +
         '<p class="text-sm font-extrabold text-slate-800 dark:text-white mb-3">إنشاء حساب جديد</p>' +
         '<label class="' + labelCls + '">اسم المستخدم</label>' +
-        '<input id="suUser" type="text" autocomplete="username" dir="ltr" placeholder="مثال: ismail" class="' + inputCls + ' mb-3">' +
+        '<input id="suUser" type="text" autocomplete="username" dir="ltr" placeholder="اكتب اسم مستخدم" class="' + inputCls + ' mb-3">' +
         '<label class="' + labelCls + '">الإيميل</label>' +
         '<input id="suEmail" type="email" autocomplete="email" dir="ltr" class="' + inputCls + ' mb-3">' +
         '<label class="' + labelCls + '">كلمة المرور</label>' +
