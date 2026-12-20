@@ -859,7 +859,8 @@ function renderHistory() {
       '<button onclick="deleteEntry(\'' + e.id + '\')" class="text-slate-400 hover:text-rose-600 text-lg">🗑️</button></div>' +
       '<div class="grid grid-cols-4 gap-1.5 text-center">' +
       cell('الدخل', fmt(e.income), 'slate') + cell('البنزين', fmt(e.fuel), 'rose') + cell('التحويش', fmt(e.savings), 'sky') + cell('الصافي', fmt(e.net), 'emerald') +
-      '</div><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">' + fmt(e.orders) + ' أوردر × ' + fmt(e.price) + ' ج.م</p></div>';
+      '</div><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">' + fmt(e.orders) + ' أوردر × ' + fmt(e.price) + ' ج.م' +
+      (num(e.extra) > 0 ? ' • مصاريف تانية ' + fmt(e.extra) + ' ج.م' : '') + '</p></div>';
   }).join('');
 }
 function cell(label, val, color) {
