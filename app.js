@@ -440,6 +440,7 @@ async function doSignup() {
     if (taken) { busy('btnSignup', false); return msg('اسم المستخدم ده محجوز، جرب غيره', 'err'); }
     const cred = await auth.createUserWithEmailAndPassword(em, p1);
     try { await cred.user.updateProfile({ displayName: u }); } catch (e) {}
+    if (!state.settings.displayName) { state.settings.displayName = u; save(); }
     try {
       await db.collection('usernames').doc(usernameKey(u)).set({ email: em.toLowerCase(), uid: cred.user.uid, createdAt: new Date().toISOString() });
     } catch (e) { console.warn(e); }
