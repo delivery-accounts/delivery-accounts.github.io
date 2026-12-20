@@ -152,7 +152,8 @@ function initCloud() {
     firebase.initializeApp(FIREBASE_CONFIG);
     auth = firebase.auth();
     db = firebase.firestore();
-    auth.onAuthStateChanged(onAuth);
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function (e) { console.warn('persistence', e); })
+      .then(function () { auth.onAuthStateChanged(onAuth); });
   } catch (e) { console.warn(e); }
   renderGoogleButton();
 }
@@ -169,6 +170,9 @@ async function onAuth(u) {
   user = u || null;
   if (unsub) { unsub(); unsub = null; }
   dataReady = false;
+  const sp = $('gateSplash'), gv = $('gateViews');
+  if (sp) sp.classList.add('hidden');
+  if (gv) gv.classList.remove('hidden');
   if (user && user.uid !== lastUid) resetState();
   lastUid = user ? user.uid : null;
   if (!user) {
@@ -277,7 +281,9 @@ function buildGate() {
       '<div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/25">' + LOGO_SVG + '</div>' +
       '<h1 class="text-lg font-extrabold mb-1">حسابات طلبات (الدليفري)</h1>' +
       '<p class="text-xs text-slate-500 dark:text-slate-400 mb-4">متابعة الشفتات والبنزين والتحويش والزيت</p>' +
+      '<div id="gateSplash" class="py-8 text-center text-xs font-bold text-slate-500 dark:text-slate-400">بنحمّل بياناتك…</div>' +
       '<div id="authMsg" class="hidden text-[11px] font-bold mb-3 px-3 py-2 rounded-xl text-right"></div>' +
+      '<div id="gateViews" class="hidden">' +
       '<div id="viewLogin" class="text-right">' +
         '<label class="' + labelCls + '">اسم المستخدم أو الإيميل</label>' +
         '<input id="loginId" type="text" autocomplete="username" dir="ltr" class="' + inputCls + ' mb-3">' +
@@ -319,6 +325,7 @@ function buildGate() {
         '<button type="button" id="linkLoginFromLink" class="mt-3 w-full text-[11px] font-bold text-slate-600 dark:text-slate-300">رجوع</button>' +
       '</div>' +
       '<p class="text-[10px] leading-5 text-slate-400 dark:text-slate-500 mt-4">بياناتك محفوظة على حسابك وخاصة بيك لوحدك، ومحدش تاني يقدر يشوفها.</p>' +
+      '</div>' +
     '</div>';
   bindAuthUI();
 }
@@ -638,7 +645,7 @@ function endDay() {
 function renderAll() {
   const ae = document.activeElement;
   if (ae && ae.tagName === 'INPUT' && ae.id && /^(openOrders|openPrice|openFuel|openSavings|endHours)$/.test(ae.id)) return;
-  const page = document.body.getAttribute('data-page');
+  const page = currentView;
   setNavActive(page);
   if (page === 'home') renderHome();
   else if (page === 'shifts') renderShifts();
@@ -646,6 +653,30 @@ function renderAll() {
   else if (page === 'oil') renderOil();
   else if (page === 'settings') renderSettings();
 }
+const VIEWS = {
+  home: { title: 'الرئيسية', sub: 'التقرير الكامل' },
+  shifts: { title: 'الشفتات', sub: 'تسجيل يوم الشغل' },
+  history: { title: 'السجل', sub: 'كل الأيام المسجلة' },
+  oil: { title: 'الزيت والبنزين', sub: 'المتابعة والمصاريف' },
+  settings: { title: 'الإعدادات', sub: 'حسابك والشكل والخصوصية' }
+};
+let currentView = 'home';
+
+function route() {
+  let v = (location.hash || '#home').replace('#', '');
+  if (!VIEWS[v]) v = 'home';
+  currentView = v;
+  document.querySelectorAll('[data-view]').forEach(function (sec) {
+    sec.classList.toggle('hidden', sec.getAttribute('data-view') !== v);
+  });
+  const t = $('pageTitle'), sb = $('pageSub');
+  if (t) t.textContent = VIEWS[v].title;
+  if (sb) sb.textContent = VIEWS[v].sub;
+  setNavActive(v);
+  try { window.scrollTo(0, 0); } catch (e) {}
+  if (dataReady) renderAll();
+}
+
 function setNavActive(page) {
   document.querySelectorAll('[data-nav]').forEach(function (a) {
     const on = a.getAttribute('data-nav') === page;
@@ -906,6 +937,8 @@ function onBgFile(ev) {
 applyTheme();
 document.addEventListener('DOMContentLoaded', function () {
   initCloud();
+  window.addEventListener('hashchange', route);
+  route();
   const tt = $('themeToggle');
   if (tt) tt.addEventListener('click', function () { setTheme(!document.documentElement.classList.contains('dark')); renderAll(); });
   document.querySelectorAll('[data-period]').forEach(function (b) {
