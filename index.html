@@ -159,12 +159,37 @@
         </nav>
     </div>
 
+    <div id="endDayModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center px-3 pb-3 sm:pb-0">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-xl border border-slate-200/80 dark:border-slate-800 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-extrabold text-slate-800 dark:text-white">إنهاء اليوم</h2>
+                <button type="button" onclick="closeEndDay()" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-2">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-3 text-right">
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">عدد الأوردرات</label><input id="endOrders" type="number" inputmode="numeric" min="0" step="1" oninput="updateEndPreview()" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500"></div>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">سعر الأوردر (ج.م)</label><input id="endPrice" type="number" inputmode="decimal" min="0" step="0.5" oninput="updateEndPreview()" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500"></div>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">البنزين (ج.م)</label><input id="endFuel" type="number" inputmode="decimal" min="0" step="0.5" oninput="updateEndPreview()" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500"></div>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">التحويش (ج.م)</label><input id="endSavings" type="number" inputmode="decimal" min="0" step="0.5" oninput="updateEndPreview()" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500"></div>
+                <div class="col-span-2"><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">مصاريف تانية (ج.م) — اختياري</label><input id="endExtra" type="number" inputmode="decimal" min="0" step="0.5" oninput="updateEndPreview()" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500"></div>
+            </div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">عدد الساعات</label>
+            <input id="endHoursVal" type="number" inputmode="decimal" min="0" step="0.5" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500 mb-3">
+            <div class="bg-orange-50 dark:bg-orange-950/30 rounded-2xl p-3.5 mb-3 text-right">
+                <div class="flex items-center justify-between mb-1"><span class="text-[11px] font-bold text-orange-800 dark:text-orange-300">الدخل</span><span id="endIncome" class="text-sm font-black text-orange-700 dark:text-orange-300">0 ج.م</span></div>
+                <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">الصافي بعد الخصم</span><span id="endNet" class="text-sm font-black text-emerald-700 dark:text-emerald-300">0 ج.م</span></div>
+                <p id="endCalc" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-1.5">0 أوردر × 0 ج.م</p>
+            </div>
+            <button type="button" onclick="confirmEndDay()" class="w-full py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold shadow-sm">تأكيد وإنهاء اليوم</button>
+            <button type="button" onclick="closeEndDay()" class="w-full mt-2 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-extrabold">إلغاء</button>
+        </div>
+    </div>
+
     <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl transition-all max-w-[92vw] text-center">تم</div>
 
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=15"></script>
 </body>
 </html>
