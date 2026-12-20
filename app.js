@@ -586,7 +586,8 @@ function sumTotals(list) {
   let o = 0, income = 0, fuel = 0, savings = 0, oilCost = 0;
   (list || []).forEach(function (e) {
     if (e.type === 'oil') { oilCost += num(e.oilCost); return; }
-    o += num(e.orders); income += num(e.income); fuel += num(e.fuel); savings += num(e.savings);
+    const inc = num(e.income) || (num(e.orders) * num(e.price || (state.settings && state.settings.lastOrderPrice) || 0));
+    o += num(e.orders); income += inc; fuel += num(e.fuel); savings += num(e.savings);
   });
   return { orders: o, income: income, fuel: fuel, savings: savings, oilCost: oilCost, net: income - fuel - savings - oilCost };
 }
@@ -730,7 +731,13 @@ function renderShifts() {
     box.innerHTML = '<div class="text-center py-6">' +
       '<p class="text-sm font-extrabold text-slate-800 dark:text-white mb-1">مفيش يوم شغال دلوقتي</p>' +
       '<p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">لما تبدأ الشغل دوس «ابدأ اليوم». اليوم بيفضل مفتوح لحد ما تدوس «إنهاء اليوم».</p>' +
-      '<button onclick="startDay()" class="px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold shadow-sm">ابدأ اليوم</button></div>';
+      '<button onclick="startDay()" class="px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold shadow-sm mb-5">ابدأ اليوم</button>' +
+      '<div class="text-right border-t border-slate-200 dark:border-slate-700 pt-4">' +
+      '<label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">سعر الأوردر الافتراضي (ج.م)</label>' +
+      '<div class="flex gap-2">' +
+      '<input id="prePrice" type="number" inputmode="decimal" min="0" step="0.5" value="' + num(state.settings.lastOrderPrice || 25) + '" class="flex-1 px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500">' +
+      '<button onclick="saveDefaultPrice()" class="px-4 py-3 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-extrabold">حفظ</button>' +
+      '</div><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">بيتحط تلقائي في كل شفت جديد، وتقدر تغيّره في الشفت نفسه.</p></div></div>';
     return;
   }
   const o = state.openDay;
@@ -746,7 +753,8 @@ function renderShifts() {
     '</div>' +
     '<div class="bg-orange-50 dark:bg-orange-950/30 rounded-xl p-3 mb-3 flex items-center justify-between">' +
     '<span class="text-[11px] font-bold text-orange-800 dark:text-orange-300">الدخل لحد دلوقتي</span>' +
-    '<span class="text-sm font-black text-orange-700 dark:text-orange-300">' + fmt(num(o.orders) * num(o.price)) + ' ج.م</span></div>' +
+    '<span id="liveIncome" class="text-sm font-black text-orange-700 dark:text-orange-300">' + fmt(num(o.orders) * num(o.price)) + ' ج.م</span></div>' +
+    '<p id="liveCalc" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-3 text-right">' + fmt(num(o.orders)) + ' أوردر × ' + fmt(num(o.price)) + ' ج.م</p>' +
     '<label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">عدد الساعات (افتراضي: من بداية اليوم لآخر لحظة)</label>' +
     '<input id="endHours" type="number" inputmode="decimal" step="0.5" min="0" value="' + (num(o.hours) > 0 ? num(o.hours) : (Math.round(info.hours * 10) / 10)) + '" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold mb-3 focus:outline-none focus:ring-2 focus:ring-orange-500">' +
     '<button onclick="endDay()" class="w-full py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold shadow-sm">إنهاء اليوم وتسجيله في السجل</button>';
@@ -756,10 +764,27 @@ function field(label, id, val) {
   return '<div><label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">' + label + '</label>' +
     '<input id="' + id + '" type="number" inputmode="decimal" min="0" step="0.5" value="' + num(val) + '" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500"></div>';
 }
+function saveDefaultPrice() {
+  const el = $('prePrice');
+  const v = num(el && el.value);
+  if (!v || v <= 0) { toast('اكتب سعر أكبر من صفر'); return; }
+  state.settings.lastOrderPrice = v;
+  save(); renderAll();
+  toast('تم حفظ سعر الأوردر ✅');
+}
+
+function updateLiveIncome() {
+  const o = state.openDay; if (!o) return;
+  const inc = num(o.orders) * num(o.price);
+  const a = $('liveIncome'), b = $('liveCalc');
+  if (a) a.textContent = fmt(inc) + ' ج.م';
+  if (b) b.textContent = fmt(num(o.orders)) + ' أوردر × ' + fmt(num(o.price)) + ' ج.م';
+}
+
 function bindOpenDayInputs() {
   [['openOrders', 'orders'], ['openPrice', 'price'], ['openFuel', 'fuel'], ['openSavings', 'savings'], ['endHours', 'hours']].forEach(function (p) {
     const el = $(p[0]); if (!el) return;
-    el.addEventListener('input', function () { updateOpenDay(p[1], el.value); });
+    el.addEventListener('input', function () { updateOpenDay(p[1], el.value); if (p[1] === 'orders' || p[1] === 'price') updateLiveIncome(); });
   });
 }
 
